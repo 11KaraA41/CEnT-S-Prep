@@ -1881,49 +1881,182 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     let activeHintTriggerBtn = null;
     let activeHintData = null;
     let activeHintLang = 'ru';
+    let activeHintLevel = 'subtle'; // 'subtle' | 'detailed'
+    let activeHighlightedCardEl = null;
 
-    function extractFirstStepHint(rawExp, correctOptText, isRu) {
+    const HINT_STOPWORDS = new Set([
+        'the','and','for','with','that','this','from','into','which','what','when','where','who','whom','whose',
+        'are','was','were','been','being','have','has','had','does','did','will','would','shall','should','can',
+        'could','may','might','must','not','but','out','over','under','between','through','during','before','after',
+        'above','below','each','other','some','such','than','too','very','just','only','both','all','any','more',
+        'most','less','least','same','different','following','statement','statements','true','false','correct',
+        'question','passage','text','author','value','find','calculate','determine','select','choose','based',
+        'according','given','equal','equals','total','number','numbers','many','much','how','why'
+    ]);
+
+    function extractKeyCluesFromQuestion(qObj) {
+        const qText = stripTechnicalQuestionLabels((qObj && qObj.q) || '');
+        const passageText = String((qObj && qObj.passage) || '').replace(/<[^>]+>/g, ' ');
+        const numericTokens = Array.from(new Set(
+            (qText.match(/\b\d+(?:[.,/]\d+)?\s*(?:%|€|\$|°C|°F|K|kg|g|mg|mol|M|m\/s\^?2?|m\/s|m|cm|mm|km|s|min|h|N|J|W|Pa|kPa|V|A|Ω|Hz)?\b/g) || [])
+                .map((t) => t.trim())
+                .filter((t) => t.length >= 1)
+        ));
+
+        const contentWords = Array.from(new Set(
+            (qText.match(/[A-Za-z][A-Za-z0-9'-]{3,}/g) || [])
+                .map((w) => w.trim())
+                .filter((w) => !HINT_STOPWORDS.has(w.toLowerCase()))
+        ));
+
+        // Prioritize words that also appear in the passage (great for Reading) or domain/constraint terms
+        const passageLower = passageText.toLowerCase();
+        const inPassageWords = passageLower
+            ? contentWords.filter((w) => passageLower.includes(w.toLowerCase()))
+            : [];
+
+        const primaryWords = (inPassageWords.length ? inPassageWords : contentWords).slice(0, 4);
+        const subtleTokens = [...numericTokens.slice(0, 2), ...primaryWords.slice(0, 2)].slice(0, 3);
+        const detailedTokens = Array.from(new Set([...numericTokens.slice(0, 4), ...primaryWords.slice(0, 5)])).slice(0, 7);
+
+        return { subtleTokens, detailedTokens, numericTokens, primaryWords };
+    }
+
+    function clearCardKeywordHighlights() {
+        if (!activeHighlightedCardEl) return;
+        activeHighlightedCardEl.querySelectorAll('mark.hint-keyword-mark').forEach((mk) => {
+            const txt = document.createTextNode(mk.textContent || '');
+            if (mk.parentNode) mk.parentNode.replaceChild(txt, mk);
+        });
+        activeHighlightedCardEl.normalize();
+        activeHighlightedCardEl = null;
+    }
+
+    function applyCardKeywordHighlights(triggerBtn, tokens, isDetailed) {
+        clearCardKeywordHighlights();
+        if (!triggerBtn || !Array.isArray(tokens) || !tokens.length) return;
+        const cardEl = triggerBtn.closest('.focus-stream-card, .split-floating-card, .card-bg');
+        if (!cardEl) return;
+
+        // Highlight inside the question stem and (if present) the inline passage box, never inside options or explanation
+        const targets = [];
+        const stemEl = cardEl.querySelector('h3, h4');
+        if (stemEl) targets.push(stemEl);
+        const passageInner = cardEl.querySelector('.box-content-bg > div');
+        if (passageInner && isDetailed) targets.push(passageInner);
+
+        const escaped = tokens
+            .map((t) => String(t || '').trim())
+            .filter((t) => t.length >= 2 || /^\d+$/.test(t))
+            .sort((a, b) => b.length - a.length)
+            .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        if (!escaped.length) return;
+
+        const rx = new RegExp('(' + escaped.join('|') + ')', 'gi');
+        targets.forEach((rootEl) => {
+            const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+            const textNodes = [];
+            let node;
+            while ((node = walker.nextNode())) {
+                if (node.nodeValue && rx.test(node.nodeValue)) {
+                    rx.lastIndex = 0;
+                    textNodes.push(node);
+                }
+            }
+            textNodes.forEach((tNode) => {
+                const val = tNode.nodeValue;
+                rx.lastIndex = 0;
+                const frag = document.createDocumentFragment();
+                let lastIdx = 0;
+                let m;
+                let matchCount = 0;
+                while ((m = rx.exec(val)) !== null) {
+                    if (m.index > lastIdx) {
+                        frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+                    }
+                    const mark = document.createElement('mark');
+                    mark.className = 'hint-keyword-mark' + (isDetailed ? ' is-detailed-mark' : '');
+                    mark.textContent = m[0];
+                    frag.appendChild(mark);
+                    lastIdx = m.index + m[0].length;
+                    matchCount++;
+                    if (!isDetailed && matchCount >= 2) break;
+                }
+                if (lastIdx < val.length) {
+                    frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+                }
+                if (tNode.parentNode) tNode.parentNode.replaceChild(frag, tNode);
+            });
+        });
+
+        activeHighlightedCardEl = cardEl;
+    }
+
+    function buildGuidedSolutionSkeleton(rawExp, correctOptText, isRu) {
         const text = String(rawExp || '').trim();
         if (!text) return '';
         const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-        let firstPart = lines[0] || '';
-        firstPart = firstPart.replace(/^(?:Шаг|Step)\s*1\s*[:.)-]?\s*/i, '').trim();
-
-        // If the explanation is only a single line, trim trailing conclusion/answer parts after '->' or 'Thus/Therefore/Значит/Следовательно'
-        if (lines.length === 1) {
-            firstPart = firstPart
-                .replace(/\s*(?:->|→|⇒|Therefore|Thus|Hence|So,|Значит|Следовательно|Таким образом|Отсюда)\b.*$/i, '')
-                .trim();
-        } else {
-            // Even in Step 1, avoid leaking final solved variable value after '->'
-            firstPart = firstPart.replace(/\s*(?:->|→|⇒)\s*[a-zA-Zа-яА-Я0-9_]+\s*=.*$/i, '').trim();
-        }
-
-        // Remove exact correct option string if it appears verbatim at the end
         const cleanAns = String(correctOptText || '').trim();
-        if (cleanAns.length >= 3 && firstPart.toLowerCase().endsWith(cleanAns.toLowerCase())) {
-            firstPart = firstPart.slice(0, -cleanAns.length).replace(/[,:;\s-]+$/, '').trim();
-        }
-        return firstPart;
+
+        // Take only the setup / intermediate steps (never the final step that states the answer)
+        const usableLines = lines.length > 1 ? lines.slice(0, Math.min(2, lines.length - 1)) : lines.slice(0, 1);
+        const cleanedSteps = usableLines.map((line, idx) => {
+            let s = line.replace(/^(?:Шаг|Step)\s*\d+\s*[:.)-]?\s*/i, '').trim();
+            // Strip any right-hand side after '->' or 'Therefore/Thus/Значит/Следовательно' so the user finishes the calculation/deduction themselves
+            s = s.replace(/\s*(?:->|→|⇒|Therefore|Thus|Hence|So,|Which gives|Giving|Значит|Следовательно|Таким образом|Отсюда|Получаем)\b.*$/i, '').trim();
+            // Mask out the exact answer string if it leaked into the setup
+            if (cleanAns.length >= 2) {
+                const escAns = cleanAns.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                s = s.replace(new RegExp('\\b' + escAns + '\\b', 'gi'), '___');
+            }
+            const prefix = isRu ? `Шаг ${idx + 1}: ` : `Step ${idx + 1}: `;
+            return s ? (prefix + s) : '';
+        }).filter(Boolean);
+
+        const promptFinish = isRu
+            ? 'Дальше: доведи это соотношение до числа или вывода и сверь с вариантами.'
+            : 'Next: complete this relation to get the final value/conclusion and match the options.';
+        return cleanedSteps.length ? (cleanedSteps.join('\n') + '\n' + promptFinish) : '';
     }
 
     function buildTaskHintData(qObj) {
         const sec = String((qObj && qObj.sectionKey) || '').toLowerCase();
-        const defaultRuBySec = {
-            reading: 'Найди в тексте абзац, где упоминается ключевое слово из вопроса, и сопоставь его с основной мыслью автора, отсекая слишком крайние утверждения.',
-            math: 'Выпиши данные из условия в виде уравнения или пропорции и проверь, какая величина остаётся неизвестной.',
-            logic: 'Зафиксируй все ограничения из условия (суммы, неравенства или порядок) и проверь крайний случай.',
-            biology: 'Вспомни функцию указанной структуры или этапа процесса и сопоставь её с условием задачи.',
-            chemistry: 'Определи тип реакции или степень окисления/концентрацию реагентов и проверь стехиометрические коэффициенты.',
-            physics: 'Выдели действующие силы или сохраняющуюся физическую величину и запиши связывающую их формулу.'
+        const clues = extractKeyCluesFromQuestion(qObj);
+        const focusRu = clues.subtleTokens.length ? ` Обрати внимание на: «${clues.subtleTokens.join('», «')}».` : '';
+        const focusEn = clues.subtleTokens.length ? ` Look closely at: “${clues.subtleTokens.join('”, “')}”.` : '';
+
+        const subtleRuBySec = {
+            reading: 'Не читай весь текст заново — найди в абзаце опорное слово из вопроса и проверь, что именно о нём говорится.' + focusRu,
+            math: 'Подумай, как связать данные величины одним уравнением или пропорцией, прежде чем считать.' + focusRu,
+            logic: 'Проверь, какое ограничение или сумма связывает все объекты в условии.' + focusRu,
+            biology: 'Вспомни, за какой именно процесс или функцию отвечает упомянутый объект.' + focusRu,
+            chemistry: 'Посмотри на соотношение частиц/молей или изменение степени окисления.' + focusRu,
+            physics: 'Определи, какая физическая величина здесь сохраняется или связывает данные.' + focusRu
         };
-        const defaultEnBySec = {
-            reading: 'Locate the paragraph mentioning the question’s key term and match the author’s main point while eliminating extreme claims.',
-            math: 'Translate the given conditions into an equation or proportion and isolate the target variable step by step.',
-            logic: 'List every constraint (totals, inequalities, or ordering) and test the boundary or extreme case.',
-            biology: 'Recall the specific role of the structure or stage mentioned and match it to the process in the prompt.',
-            chemistry: 'Identify the reaction type, oxidation states, or molar ratios before computing the final quantity.',
-            physics: 'Identify the governing physical law or conserved quantity and relate the given variables first.'
+        const subtleEnBySec = {
+            reading: 'Scan the passage for the anchor term from the prompt and check what is stated right around it.' + focusEn,
+            math: 'Think about which single equation or proportion links the given quantities before computing.' + focusEn,
+            logic: 'Look for the key constraint, total, or ordering rule connecting the items.' + focusEn,
+            biology: 'Recall the exact role or stage associated with the structure mentioned in the prompt.' + focusEn,
+            chemistry: 'Focus on the molar ratio, conservation of atoms, or oxidation-state shift.' + focusEn,
+            physics: 'Identify the conserved quantity or governing formula linking the given variables.' + focusEn
+        };
+
+        const detailedFallbackRuBySec = {
+            reading: '1. Найди в тексте предложение с подсвеченными словами.\n2. Отбрось варианты, которые слишком категоричны или уходят в сторону от смысла этого предложения.\nДальше: выбери вариант, который точнее всего перефразирует мысль автора.',
+            math: '1. Обозначь неизвестную величину буквой и переведи подсвеченные условия в уравнение.\n2. Упрости выражение и вырази неизвестную.\nДальше: подставь числа из условия и досчитай ответ.',
+            logic: '1. Выпиши все подсвеченные ограничения (суммы, проценты или порядок).\n2. Проверь граничный случай или исключи невозможные комбинации.\nДальше: сделай вывод, который выполняется при всех условиях.',
+            biology: '1. Определи уровень организации или этап процесса по подсвеченным терминам.\n2. Исключи варианты, относящиеся к другим органеллам или фазам.\nДальше: сопоставь оставшийся вариант с условием.',
+            chemistry: '1. Запиши формулы реагентов и проверь коэффициенты или заряды по подсвеченным данным.\n2. Составь пропорцию по молям или электронам.\nДальше: заверши расчёт для искомого вещества.',
+            physics: '1. Выпиши подсвеченные величины в СИ и выбери формулу, где они связаны напрямую.\n2. Вырази искомую величину в буквенном виде.\nДальше: подставь числа и проверь размерность.'
+        };
+        const detailedFallbackEnBySec = {
+            reading: '1. Locate the sentence containing the highlighted anchor words.\n2. Eliminate choices that are too extreme or distort that sentence.\nNext: pick the option that faithfully paraphrases the author’s point.',
+            math: '1. Assign a variable to the unknown and translate the highlighted conditions into an equation.\n2. Simplify and isolate the target expression.\nNext: plug in the given numbers to finish.',
+            logic: '1. Write down every highlighted constraint (totals, percentages, or ordering).\n2. Test the boundary case or rule out impossible arrangements.\nNext: select the conclusion forced by all constraints.',
+            biology: '1. Identify the exact structure or stage from the highlighted terms.\n2. Rule out options belonging to unrelated structures or phases.\nNext: match the remaining option to the prompt.',
+            chemistry: '1. Write the relevant formulas and check coefficients or oxidation states from the highlighted data.\n2. Set up the molar or electron ratio.\nNext: finish the calculation for the target species.',
+            physics: '1. List the highlighted quantities and pick the law connecting them directly.\n2. Solve symbolically for the target variable first.\nNext: substitute the values to get the result.'
         };
 
         let secBucket = 'logic';
@@ -1937,15 +2070,16 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             ? (qObj.options[qObj.ans] || '')
             : '';
 
-        const customRu = qObj && (qObj.hintRu || qObj.hint);
-        const customEn = qObj && (qObj.hintEn || qObj.hint);
-
-        const derivedRu = customRu || extractFirstStepHint(qObj && qObj.expRu, correctOpt, true) || defaultRuBySec[secBucket];
-        const derivedEn = customEn || extractFirstStepHint(qObj && qObj.expEn, correctOpt, false) || defaultEnBySec[secBucket];
+        const guidedRu = (qObj && qObj.hintRu) || buildGuidedSolutionSkeleton(qObj && qObj.expRu, correctOpt, true) || detailedFallbackRuBySec[secBucket];
+        const guidedEn = (qObj && qObj.hintEn) || buildGuidedSolutionSkeleton(qObj && qObj.expEn, correctOpt, false) || detailedFallbackEnBySec[secBucket];
 
         return {
-            ru: derivedRu,
-            en: derivedEn
+            subtleRu: subtleRuBySec[secBucket],
+            subtleEn: subtleEnBySec[secBucket],
+            detailedRu: guidedRu,
+            detailedEn: guidedEn,
+            subtleTokens: clues.subtleTokens,
+            detailedTokens: clues.detailedTokens
         };
     }
 
@@ -1966,14 +2100,16 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             pop.addEventListener('click', (e) => e.stopPropagation());
             pop.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full profile-tag" id="task-hint-title">💡 Подсказка</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full profile-tag" id="task-hint-title">💡 Намёк</span>
+                    <div class="flex items-center gap-1">
                         <button type="button" id="task-hint-lang-ru" onclick="setTaskHintLang('ru')" class="px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition">RU</button>
                         <button type="button" id="task-hint-lang-en" onclick="setTaskHintLang('en')" class="px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition">EN</button>
                         <button type="button" onclick="closeTaskHintPopover()" title="Закрыть" class="custom-styled-select w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center cursor-pointer hover:opacity-85 transition">✕</button>
                     </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl box-content-bg border">
+                    <button type="button" id="task-hint-tab-subtle" onclick="setTaskHintLevel('subtle')" class="py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">Намёк</button>
+                    <button type="button" id="task-hint-tab-detailed" onclick="setTaskHintLevel('detailed')" class="py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition">Подробная</button>
                 </div>
                 <div id="task-hint-body" class="adaptive-text text-xs leading-relaxed"></div>
                 <div class="pt-1 flex justify-end md:hidden">
@@ -1991,23 +2127,53 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const titleEl = document.getElementById('task-hint-title');
         const btnRu = document.getElementById('task-hint-lang-ru');
         const btnEn = document.getElementById('task-hint-lang-en');
+        const tabSubtle = document.getElementById('task-hint-tab-subtle');
+        const tabDetailed = document.getElementById('task-hint-tab-detailed');
+
+        const isEn = activeHintLang === 'en';
+        const isDetailed = activeHintLevel === 'detailed';
+
         if (titleEl) {
-            titleEl.textContent = activeHintLang === 'en' ? '💡 Hint' : '💡 Подсказка';
+            if (isEn) titleEl.textContent = isDetailed ? '🧭 Guided Hint' : '💡 Nudge';
+            else titleEl.textContent = isDetailed ? '🧭 Подробная подсказка' : '💡 Лёгкий намёк';
+        }
+        if (tabSubtle) {
+            tabSubtle.textContent = isEn ? 'Nudge' : 'Намёк';
+            tabSubtle.className = !isDetailed
+                ? 'is-active-lang-btn py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition'
+                : 'is-idle-lang-btn py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition';
+        }
+        if (tabDetailed) {
+            tabDetailed.textContent = isEn ? 'Detailed' : 'Подробная';
+            tabDetailed.className = isDetailed
+                ? 'is-active-lang-btn py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition'
+                : 'is-idle-lang-btn py-1 px-2 rounded-lg text-[11px] font-bold cursor-pointer transition';
         }
         if (btnRu) {
-            btnRu.className = activeHintLang === 'ru'
+            btnRu.className = !isEn
                 ? 'is-active-lang-btn px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition'
                 : 'is-idle-lang-btn px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition';
         }
         if (btnEn) {
-            btnEn.className = activeHintLang === 'en'
+            btnEn.className = isEn
                 ? 'is-active-lang-btn px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition'
                 : 'is-idle-lang-btn px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer transition';
         }
         if (bodyEl) {
-            const rawText = activeHintLang === 'en' ? activeHintData.en : activeHintData.ru;
+            let rawText = '';
+            if (isDetailed) rawText = isEn ? activeHintData.detailedEn : activeHintData.detailedRu;
+            else rawText = isEn ? activeHintData.subtleEn : activeHintData.subtleRu;
             bodyEl.innerHTML = formatLineBreaks(rawText);
         }
+
+        const tokensToMark = isDetailed ? activeHintData.detailedTokens : activeHintData.subtleTokens;
+        applyCardKeywordHighlights(activeHintTriggerBtn, tokensToMark, isDetailed);
+    }
+
+    function setTaskHintLevel(levelKey) {
+        activeHintLevel = levelKey === 'detailed' ? 'detailed' : 'subtle';
+        renderTaskHintContent();
+        positionTaskHintPopover();
     }
 
     function positionTaskHintPopover() {
@@ -2034,9 +2200,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const cardEl = activeHintTriggerBtn.closest('.focus-stream-card, .split-floating-card, .card-bg');
         const cardRect = cardEl ? cardEl.getBoundingClientRect() : btnRect;
         const popW = pop.offsetWidth || 288;
-        const popH = pop.offsetHeight || 130;
+        const popH = pop.offsetHeight || 150;
 
-        // Place to the right of the card if space permits, otherwise right-aligned near the '?' button
         let leftPos = cardRect.right + 12;
         if (leftPos + popW > window.innerWidth - 16) {
             leftPos = Math.max(16, window.innerWidth - popW - 20);
@@ -2050,6 +2215,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     function closeTaskHintPopover() {
         const pop = document.getElementById('task-hint-popover');
         const backdrop = document.getElementById('task-hint-backdrop');
+        clearCardKeywordHighlights();
         if (activeHintTriggerBtn) {
             activeHintTriggerBtn.classList.remove('is-hint-open');
             activeHintTriggerBtn = null;
@@ -2080,6 +2246,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             closeTaskHintPopover();
             return;
         }
+        clearCardKeywordHighlights();
         if (activeHintTriggerBtn) {
             activeHintTriggerBtn.classList.remove('is-hint-open');
         }
@@ -2091,6 +2258,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         activeHintTriggerBtn = btnEl || null;
         if (activeHintTriggerBtn) activeHintTriggerBtn.classList.add('is-hint-open');
         activeHintData = buildTaskHintData(qObj);
+        activeHintLevel = 'subtle';
         activeHintLang = currentUiLang === 'en' ? 'en' : 'ru';
 
         const { pop } = ensureTaskHintDom();
@@ -5649,8 +5817,9 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function startVocabRunnerGame(modeArg) {
         stopVocabGameLoop();
-        if (modeArg && ['en2ru', 'ru2en', 'random'].includes(modeArg)) {
-            vocabGameMode = modeArg;
+        const resolvedMode = modeArg || vocabGameMode || 'random';
+        if (['en2ru', 'ru2en', 'random'].includes(resolvedMode)) {
+            vocabGameMode = resolvedMode;
         }
         const savedBest = parseInt(localStorage.getItem('cents_vocab_game_best_' + currentUser) || '0', 10) || 0;
         vocabGameBestScore = savedBest;
@@ -5797,7 +5966,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                         ${modeButtonsIntro}
                     </div>
                     <div class="pt-2">
-                        <button type="button" onclick="startVocabRunnerGame(vocabGameMode)" class="profile-accent-btn px-10 py-4 rounded-full text-base sm:text-lg font-black tracking-wide shadow-lg cursor-pointer inline-flex items-center gap-2.5">
+                        <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-10 py-4 rounded-full text-base sm:text-lg font-black tracking-wide shadow-lg cursor-pointer inline-flex items-center gap-2.5">
                             <span>▶</span>
                             <span>Старт</span>
                         </button>
@@ -5857,7 +6026,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             </div>
         ` : (!vocabGameActive ? `
             <div class="text-center">
-                <button type="button" onclick="startVocabRunnerGame(vocabGameMode)" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">▶ Старт забега</button>
+                <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">▶ Старт забега</button>
             </div>
         ` : '');
 
@@ -8322,6 +8491,7 @@ function flipCurrentFlashcard() {
             'openTaskHintPopover': typeof openTaskHintPopover !== 'undefined' ? openTaskHintPopover : undefined,
             'closeTaskHintPopover': typeof closeTaskHintPopover !== 'undefined' ? closeTaskHintPopover : undefined,
             'setTaskHintLang': typeof setTaskHintLang !== 'undefined' ? setTaskHintLang : undefined,
+            'setTaskHintLevel': typeof setTaskHintLevel !== 'undefined' ? setTaskHintLevel : undefined,
             'filterBookmarksByCategory': typeof filterBookmarksByCategory !== 'undefined' ? filterBookmarksByCategory : undefined,
             'startGeneratedTest': typeof startGeneratedTest !== 'undefined' ? startGeneratedTest : undefined,
             'resetExamScore': typeof resetExamScore !== 'undefined' ? resetExamScore : undefined,

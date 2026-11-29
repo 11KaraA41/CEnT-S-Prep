@@ -1,10 +1,280 @@
-// db_logic.js - 120 unique CEnT-S practice questions (10 base patterns + 20 analogs + 90 generated)
-
 window.DB_LOGIC = [
     {
-        "id": "prac-logic-001",
-        "title": "ECB Rate & Portfolio Balance",
-        "q": "Mark analyzed his portfolio and found that each time the ECB raises its discount rate by one decimal point, his revenue drops by 100 €, whereas lowering it by one decimal point raises his revenue by 65 €. In February 2012 (leap year, 29 days), the ECB left the rate unchanged for 19 days, and each change was a single decimal point (at most once per day). If Mark's revenue rose by 155 € over the month, how many times did the ECB raise the rate?",
+        "id": "logic-01-committee-endorsement-syllogism",
+        "title": "Categorical Syllogism (Committee Vote)",
+        "q": "Some members of the committee voted in favor of the proposal. All members who voted in favor also signed the endorsement letter.<br>Which of the following must be true?",
+        "options": [
+            "At least one committee member signed the endorsement letter.",
+            "All committee members signed the endorsement letter.",
+            "No committee member who voted against signed the endorsement letter.",
+            "Every member who signed the endorsement letter voted in favor.",
+            "Most committee members voted in favor."
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Translate the two premises into formal logic:\n• 'Some members voted in favor' means at least one committee member belongs to the set of 'in favor' voters.\n• 'All members who voted in favor also signed the letter' means the 'in favor' set is a subset of the 'signed' set.\nStep 2: Therefore, that at least one member who voted in favor must also belong to the 'signed' set -> At least one committee member signed the endorsement letter.\nStep 3: Why the other options fail:\n• B and E overgeneralize 'some' into 'all' or 'most'.\n• C and D wrongly assume the reverse implication (someone who voted against or abstained could still have signed the letter).",
+        "expRu": "Шаг 1: Переведём обе посылки на язык формальной логики:\n• «Некоторые члены комитета проголосовали за» в логике всегда означает «как минимум один человек проголосовал за».\n• «Все, кто проголосовал за, подписали письмо поддержки» означает, что множество проголосовавших «за» целиком входит во множество подписавших.\nШаг 2: Значит, как минимум один член комитета точно подписал письмо поддержки (вариант A).\nШаг 3: Почему остальные неверны:\n• B и E необоснованно усиливают «некоторые» до «все» или «большинство».\n• C и D ошибочно переворачивают импликацию: условие не запрещает тем, кто голосовал против, тоже подписать письмо.",
+        "expIt": "Passaggio 1: Traduciamo le due premesse in logica formale:\n• «Alcuni membri hanno votato a favore» significa che esiste almeno un membro nel gruppo dei favorevoli.\n• «Tutti i favorevoli hanno firmato la lettera» significa che l'insieme dei favorevoli è contenuto nell'insieme dei firmatari.\nPassaggio 2: Di conseguenza, almeno un membro del comitato ha firmato la lettera di sostegno (opzione A).\nPassaggio 3: Le altre opzioni sono errate: B ed E forzano «alcuni» in «tutti» o «la maggior parte», mentre C e D invertono indebitamente l'implicazione."
+    },
+    {
+        "id": "logic-02-engineers-certification-celarent",
+        "title": "Universal Syllogism (Engineers & Certification)",
+        "q": "Every engineer in the firm holds a professional certification. No holder of a professional certification is exempt from continuing education.<br>Which of the following must be true?",
+        "options": [
+            "No engineer in the firm is exempt from continuing education.",
+            "All employees exempt from continuing education work outside the firm.",
+            "Some engineers in the firm might be exempt from continuing education if they are especially experienced.",
+            "Everyone with a professional certification is an engineer at the firm.",
+            "Continuing education is required only for those without certification."
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Chain the two universal rules:\n• Engineer in the firm -> holds a professional certification.\n• Holds a professional certification -> NOT exempt from continuing education.\nStep 2: By transitivity, every engineer in the firm is NOT exempt from continuing education, which is equivalent to: 'No engineer in the firm is exempt from continuing education' (Option A).\nStep 3: Why the traps fail:\n• B is not forced because non-engineers inside the firm might lack certification and be exempt.\n• D reverses the first implication.\n• C and E directly contradict the second premise.",
+        "expRu": "Шаг 1: Выстроим логическую цепочку из двух общих правил:\n• Инженер фирмы → имеет профессиональный сертификат.\n• Имеет профессиональный сертификат → НЕ освобождён от повышения квалификации.\nШаг 2: По транзитивности ни один инженер фирмы не освобождён от повышения квалификации (вариант A).\nШаг 3: Ловушки в остальных вариантах:\n• B неверно, так как в фирме могут быть не-инженеры без сертификата, имеющие освобождение.\n• D ошибочно разворачивает первую посылку в обратную сторону.\n• C и E прямо противоречат второй посылке.",
+        "expIt": "Passaggio 1: Concateniamo le due premesse universali:\n• Ingegnere dell'azienda → possiede la certificazione.\n• Possiede la certificazione → NON è esonerato dalla formazione continua.\nPassaggio 2: Per transitività, nessun ingegnere dell'azienda è esonerato dalla formazione continua (opzione A).\nPassaggio 3: B è errata perché altri dipendenti non ingegneri potrebbero essere esonerati; D inverte l'implicazione; C ed E contraddicono la seconda premessa."
+    },
+    {
+        "id": "logic-03-fitness-videos-transfer",
+        "title": "Transfer & Difference Reversal (Video Editing)",
+        "q": "Two different fitness videos are being edited. At first, Video Pulse is 31 seconds longer than Video Drift. A complete exercise demonstration is moved from Pulse to Drift without being shortened. Following this change, Drift is 7 seconds longer than Pulse. What is the length of the moved demonstration?",
+        "options": [
+            "24 seconds",
+            "It is not possible to determine with the provided information",
+            "12 seconds",
+            "38 seconds",
+            "19 seconds"
+        ],
+        "ans": 4,
+        "expEn": "Step 1: Let P and D be the initial lengths of Pulse and Drift, and let x be the length of the moved clip. Initially, P − D = 31.\nStep 2: Moving x seconds from Pulse to Drift decreases Pulse by x and increases Drift by x, so the new lengths are P − x and D + x.\nStep 3: After the move, Drift is 7 seconds longer than Pulse:\n(D + x) − (P − x) = 7 -> 2x − (P − D) = 7.\nStep 4: Substitute P − D = 31: 2x − 31 = 7 -> 2x = 38 -> x = 19 seconds.\n(Classic trap: moving x changes the gap by 2x, not x!)",
+        "expRu": "Шаг 1: Пусть P и D — исходные длины видео Pulse и Drift, а x — длина перенесённого фрагмента. Изначально P − D = 31.\nШаг 2: После переноса фрагмента Pulse становится короче на x (P − x), а Drift длиннее на x (D + x). То есть разница между ними меняется сразу на 2x.\nШаг 3: По условию после переноса Drift на 7 секунд длиннее Pulse:\n(D + x) − (P − x) = 7 -> 2x − (P − D) = 7.\nШаг 4: Подставляем P − D = 31: 2x = 31 + 7 = 38 -> x = 19 секунд.\n(Типичная ошибка — забыть удвоить x и получить 38 или 24.)",
+        "expIt": "Passaggio 1: Indichiamo con P e D le durate iniziali e con x la durata della clip spostata. All'inizio P − D = 31.\nPassaggio 2: Spostare x secondi da Pulse a Drift riduce Pulse di x e aumenta Drift di x, quindi il divario cambia di 2x.\nPassaggio 3: Dopo lo spostamento: (D + x) − (P − x) = 7 -> 2x − (P − D) = 7.\nPassaggio 4: Sostituendo P − D = 31 otteniamo 2x = 38 -> x = 19 secondi."
+    },
+    {
+        "id": "logic-04-digital-scales-counterexample",
+        "title": "Finding a Counterexample from Exact Data",
+        "q": "A quality technician is checking five digital scales before a stock count. Each scale reports an index on the same scale, and every expression in the table is exact rather than rounded. The technician makes this claim: \"The absolute difference between any two distinct scale indices is at least 0.01.\" To test the claim, which pair of scales gives a counterexample? Choose the pair whose exact difference is less than 0.01.<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">SCALE</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">INDEX</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">A</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">5/8</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">B</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0.62</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">C</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">2/3</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">D</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0.68</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">E</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0.65</td></tr></tbody></table></div>",
+        "options": [
+            "Scale A and Scale B",
+            "Scale A and Scale E",
+            "Scale B and Scale E",
+            "Scale C and Scale D",
+            "Scale C and Scale E"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Convert all exact values to decimals:\n• Scale A = 5/8 = 0.625\n• Scale B = 0.62\n• Scale C = 2/3 = 0.6666...\n• Scale D = 0.68\n• Scale E = 0.65.\nStep 2: Compute the exact absolute difference for each candidate pair:\n• |A − B| = |0.625 − 0.62| = 0.005 < 0.01 (Counterexample!)\n• |A − E| = 0.025 ≥ 0.01\n• |B − E| = 0.03 ≥ 0.01\n• |C − D| ≈ 0.0133 ≥ 0.01\n• |C − E| ≈ 0.0167 ≥ 0.01.\nStep 3: Only Scale A and Scale B disprove the claim.",
+        "expRu": "Шаг 1: Переведём все точные значения в десятичный вид:\n• A = 5/8 = 0,625\n• B = 0,62\n• C = 2/3 ≈ 0,6667\n• D = 0,68\n• E = 0,65.\nШаг 2: Посчитаем модуль разности для предложенных пар:\n• |A − B| = |0,625 − 0,62| = 0,005 < 0,01 (это и есть контрпример!)\n• |A − E| = 0,025; |B − E| = 0,03; |C − D| ≈ 0,0133; |C − E| ≈ 0,0167 — все остальные больше 0,01.\nШаг 3: Верный ответ — Scale A and Scale B.",
+        "expIt": "Passaggio 1: Convertiamo tutti i valori esatti in forma decimale:\n• A = 5/8 = 0,625; B = 0,62; C = 2/3 ≈ 0,6667; D = 0,68; E = 0,65.\nPassaggio 2: Calcoliamo le differenze assolute:\n• |A − B| = |0,625 − 0,62| = 0,005 < 0,01 (controesempio!).\n• Tutte le altre coppie hanno differenza maggiore di 0,01 (|C − D| ≈ 0,0133, |C − E| ≈ 0,0167).\nPassaggio 3: La coppia corretta è Scale A and Scale B."
+    },
+    {
+        "id": "logic-05-cinema-tickets-bar-chart",
+        "title": "Reading Percentages from Daily Ticket Data",
+        "q": "A cinema sold exactly 100 tickets from Monday to Friday. The table shows the number sold on each evening. Which conclusion must be true?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">EVENING</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">TICKETS SOLD</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Monday</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">18</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Tuesday</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">24</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Wednesday</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">30</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Thursday</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">12</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Friday</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">16</td></tr></tbody></table></div>",
+        "options": [
+            "Tuesday and Friday together accounted for 40 percent of the tickets",
+            "Monday and Thursday together accounted for 25 percent of the tickets",
+            "Wednesday sold exactly twice as many tickets as Tuesday",
+            "Friday sold more tickets than Monday",
+            "Tuesday sold one third of all tickets"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Since the total number of tickets is 100, each evening's ticket count directly equals its percentage of the weekly total.\nStep 2: Check every statement against the data:\n• A: Tuesday (24) + Friday (16) = 40 out of 100 = 40% -> TRUE.\n• B: Monday (18) + Thursday (12) = 30% ≠ 25% -> FALSE.\n• C: Wednesday (30) vs. 2 × Tuesday (48) -> FALSE.\n• D: Friday (16) < Monday (18) -> FALSE.\n• E: Tuesday (24) ≠ 33.3% -> FALSE.",
+        "expRu": "Шаг 1: Всего продано ровно 100 билетов, поэтому число билетов за вечер напрямую равно проценту от общей суммы.\nШаг 2: Проверим варианты:\n• A: вторник (24) + пятница (16) = 40 билетов = 40% — ВЕРНО.\n• B: понедельник (18) + четверг (12) = 30% ≠ 25%.\n• C: среда (30) не вдвое больше вторника (24 × 2 = 48).\n• D: в пятницу (16) меньше, чем в понедельник (18).\n• E: 24 — это не треть от 100.",
+        "expIt": "Passaggio 1: Poiché il totale è esattamente 100 biglietti, ogni valore corrisponde direttamente alla percentuale.\nPassaggio 2: Verifichiamo le opzioni:\n• A: Martedì (24) + Venerdì (16) = 40 = 40% -> VERA.\n• B dà 30%, C confronta 30 con 48, D confronta 16 con 18, E afferma 24 = 1/3 di 100 (tutte false)."
+    },
+    {
+        "id": "logic-06-museum-groups-quantifiers",
+        "title": "Quantifier Reduction to Extreme Values (Min/Max)",
+        "q": "A museum compares the lengths of objects in two nonempty groups, X and Y. The curator uses the following rule: \"For every object in X, there must be at least one object in Y that is at least 5 centimetres shorter than it.\" The same Y object may serve for several X objects, and the curator wants to decide whether the rule is satisfied by the two groups. Which two summaries would certainly be sufficient?",
+        "options": [
+            "The maximum length in X and the minimum length in Y",
+            "The minimum length in X and the minimum length in Y",
+            "The maximum length in X and the maximum length in Y",
+            "The minimum length in X and the maximum length in Y",
+            "The average length in X and the average length in Y"
+        ],
+        "ans": 1,
+        "expEn": "Step 1: Since the same Y object may be reused for every X object, the single best candidate in Y to be 'at least 5 cm shorter' than an object x ∈ X is the SHORTEST object in Y, i.e., min(Y).\nStep 2: For EVERY object x ∈ X to satisfy min(Y) ≤ x − 5, it is necessary and sufficient that the SHORTEST object in X satisfies it: min(Y) ≤ min(X) − 5 (if the shortest in X passes, every longer object in X automatically passes too!).\nStep 3: Therefore knowing only min(X) and min(Y) is always sufficient to decide with certainty whether the rule holds.",
+        "expRu": "Шаг 1: Поскольку один и тот же объект из Y может подходить сразу для всех объектов из X, самым выгодным кандидатом в Y является самый короткий объект — min(Y).\nШаг 2: Чтобы правило выполнялось для КАЖДОГО объекта x из X (то есть min(Y) ≤ x − 5), необходимо и достаточно проверить самый строгий случай — самый короткий объект в X: min(Y) ≤ min(X) − 5. Если он прошёл, все более длинные объекты в X пройдут автоматически.\nШаг 3: Значит достаточно знать только минимумы обеих групп: min(X) и min(Y) (вариант B).",
+        "expIt": "Passaggio 1: Potendo riutilizzare lo stesso oggetto di Y per tutti gli oggetti di X, il miglior candidato in Y è sempre il più corto, cioè min(Y).\nPassaggio 2: Affinché ogni x ∈ X soddisfi min(Y) ≤ x − 5, è necessario e sufficiente che lo soddisfi il più corto di X: min(Y) ≤ min(X) − 5.\nPassaggio 3: Conoscere la lunghezza minima in X e la lunghezza minima in Y è quindi sempre sufficiente (opzione B)."
+    },
+    {
+        "id": "logic-07-photography-contest-ranking-systems",
+        "title": "Comparing Weighted vs. Lexicographic Ranking Systems",
+        "q": "A photography contest uses two ranking systems for four photographers. System A gives 4 points for a first-place award, 2 for a second-place award, and 1 for a third-place award. System B compares photographers by first-place awards, then second-place awards, then third-place awards. If Rowan receives one additional second-place award, which system or systems would improve Rowan's position?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">PHOTOGRAPHER</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">FIRST-PLACE</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">SECOND-PLACE</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">THIRD-PLACE</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Dina</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">8</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">2</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Aster</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">7</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">1</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">1</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Rowan</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">5</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">2</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">6</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Cato</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">5</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">4</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0</td></tr></tbody></table></div>",
+        "options": [
+            "Neither system",
+            "System B only",
+            "System A only",
+            "Both systems",
+            "It cannot be determined from the data"
+        ],
+        "ans": 2,
+        "expEn": "Step 1: Evaluate System A (4·First + 2·Second + 1·Third) BEFORE the extra award:\n• Dina: 32 + 0 + 2 = 34 (1st)\n• Aster: 28 + 2 + 1 = 31 (2nd)\n• Rowan: 20 + 4 + 6 = 30 (3rd)\n• Cato: 20 + 8 + 0 = 28 (4th).\nWith +1 second-place award (+2 points), Rowan jumps from 30 to 32 points, overtaking Aster (31) to move from 3rd to 2nd -> System A IMPROVES Rowan's rank.\nStep 2: Evaluate System B (First -> Second -> Third) BEFORE and AFTER:\n• Before: Dina (8,0,2) > Aster (7,1,1) > Cato (5,4,0) > Rowan (5,2,6) -> Rowan is 4th.\n• After: Rowan becomes (5,3,6), which is still behind Cato (5,4,0) on second-place awards -> Rowan stays 4th.\nStep 3: Thus Rowan's position improves in System A only.",
+        "expRu": "Шаг 1: Посчитаем баллы по Системе A (4 за 1-е, 2 за 2-е, 1 за 3-е) ДО изменения:\n• Dina: 32 + 0 + 2 = 34 (1-е место)\n• Aster: 28 + 2 + 1 = 31 (2-е место)\n• Rowan: 20 + 4 + 6 = 30 (3-е место)\n• Cato: 20 + 8 + 0 = 28 (4-е место).\nПосле +1 второго места (+2 балла) у Роуэна становится 32 балла — он обгоняет Астера (31) и поднимается с 3-го на 2-е место. Система A улучшает позицию!\nШаг 2: Проверим Систему B (сначала 1-е места, затем 2-е, затем 3-е):\n• До: Dina (8,0,2), Aster (7,1,1), Cato (5,4,0), Rowan (5,2,6) — Роуэн на 4-м месте.\n• После: у Роуэна (5,3,6), но у Като по-прежнему больше вторых мест (4 против 3), поэтому Роуэн остаётся 4-м.\nШаг 3: Позиция улучшается только в Системе A (вариант C).",
+        "expIt": "Passaggio 1: Calcoliamo i punteggi nel Sistema A (4·1° + 2·2° + 1·3°):\n• Dina = 34 (1ª), Aster = 31 (2°), Rowan = 30 (3°), Cato = 28 (4°).\nCon un secondo posto in più (+2 punti), Rowan sale a 32 e supera Aster (31), passando dal 3° al 2° posto.\nPassaggio 2: Nel Sistema B (ordine lessicografico): prima Rowan è 4° con (5,2,6) dietro Cato (5,4,0); dopo diventa (5,3,6) e resta comunque 4° dietro Cato.\nPassaggio 3: La posizione migliora solo nel Sistema A (opzione C)."
+    },
+    {
+        "id": "logic-08-gym-inclusion-exclusion-bounds",
+        "title": "Inclusion-Exclusion Bounds (Gym Programmes)",
+        "q": "A community gym asked all 90 members whether they use its morning and evening exercise programmes. Fifty-two members use the morning programme and 41 use the evening programme; a member may use both. The gym also knows that no more than 14 members use neither programme. Treat every listed total as exact. Which of the following statements must be true?",
+        "options": [
+            "At least 14 members use both programmes.",
+            "Exactly 17 members use both programmes.",
+            "At most 17 members use both programmes.",
+            "At most 3 members use neither programme.",
+            "At least 14 members use neither programme."
+        ],
+        "ans": 2,
+        "expEn": "Step 1: Let B be the number of members using BOTH programmes, and N be the number using NEITHER.\nStep 2: By inclusion-exclusion, the number using at least one programme is 90 − N = 52 + 41 − B = 93 − B.\nStep 3: Solve for B in terms of N: B = 3 + N.\nStep 4: Since 0 ≤ N ≤ 14, we get 3 ≤ B ≤ 17. Therefore B cannot exceed 17: 'At most 17 members use both programmes' MUST be true (Option C).",
+        "expRu": "Шаг 1: Обозначим через B число участников обеих программ, а через N — число тех, кто не ходит ни на одну.\nШаг 2: По формуле включений-исключений: 90 − N = 52 + 41 − B = 93 − B.\nШаг 3: Выразим B через N: B = 3 + N.\nШаг 4: Так как 0 ≤ N ≤ 14, получаем 3 ≤ B ≤ 17. Значит гарантированно верно, что обе программы посещают не более 17 человек — 'At most 17 members use both programmes' (вариант C).",
+        "expIt": "Passaggio 1: Indichiamo con B chi frequenta entrambi i programmi e con N chi non ne frequenta nessuno.\nPassaggio 2: Per inclusione-esclusione: 90 − N = 52 + 41 − B = 93 − B -> B = 3 + N.\nPassaggio 3: Sapendo che 0 ≤ N ≤ 14, si ottiene 3 ≤ B ≤ 17. Quindi è certamente vera l'affermazione 'At most 17 members use both programmes' (opzione C)."
+    },
+    {
+        "id": "logic-09-print-room-proportional-plan-selection",
+        "title": "Proportional Scaling & Tie-Breaking Decision Rule",
+        "q": "A local print room is preparing materials for a community display. Its plan for 6 display boards uses 330 sheets of card and 400 ml of ink. For 9 boards, both requirements scale in the same proportion. Each row gives one allowed purchase plan; the numbers in parentheses are packs of card and ink, in that order. The rule is: \"Among plans meeting both requirements, choose the fewest total packs; ties are settled by smaller card surplus, then smaller ink surplus.\" Which plan is chosen?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">PLAN</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">CONTENTS OF ONE CARD PACK</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">CONTENTS OF ONE INK PACK</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">PACKS (CARD, INK)</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">A</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">250 sheets</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">400 ml</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">(2, 2)</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">B</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">200 sheets</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">650 ml</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">(3, 1)</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">C</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">250 sheets</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">500 ml</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">(2, 1)</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">D</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">300 sheets</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">250 ml</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">(1, 3)</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">E</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">200 sheets</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">250 ml</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">(3, 3)</td></tr></tbody></table></div>",
+        "options": [
+            "Plan A — (2 card packs, 2 ink packs)",
+            "Plan B — (3 card packs, 1 ink pack)",
+            "Plan C — (2 card packs, 1 ink pack)",
+            "Plan D — (1 card pack, 3 ink packs)",
+            "Plan E — (3 card packs, 3 ink packs)"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Scale the requirements from 6 boards to 9 boards (factor 9/6 = 1.5):\n• Card needed: 330 × 1.5 = 495 sheets\n• Ink needed: 400 × 1.5 = 600 ml.\nStep 2: Filter out plans that fail either requirement:\n• Plan A: 500 sheets (✓), 800 ml (✓) -> 4 total packs, card surplus = 5\n• Plan B: 600 sheets (✓), 650 ml (✓) -> 4 total packs, card surplus = 105\n• Plan C: 500 sheets (✓), 500 ml (✗ < 600)\n• Plan D: 300 sheets (✗ < 495), 750 ml (✓)\n• Plan E: 600 sheets (✓), 750 ml (✓) -> 6 total packs.\nStep 3: Fewest total packs is 4 (tie between A and B). The tie-breaker is smaller card surplus: Plan A has 5 sheets surplus vs. Plan B's 105 sheets. Plan A wins.",
+        "expRu": "Шаг 1: Масштабируем требования с 6 стендов до 9 (коэффициент 9/6 = 1,5):\n• Картон: 330 × 1,5 = 495 листов\n• Чернила: 400 × 1,5 = 600 мл.\nШаг 2: Проверим каждый план на выполнение обоих условий:\n• Plan A: 500 листов (✓), 800 мл (✓) — всего 4 упаковки, излишек картона 5\n• Plan B: 600 листов (✓), 650 мл (✓) — всего 4 упаковки, излишек картона 105\n• Plan C: 500 мл чернил < 600 (не подходит)\n• Plan D: 300 листов < 495 (не подходит)\n• Plan E: подходит, но 6 упаковок (больше 4).\nШаг 3: При равенстве по числу упаковок (4 у A и B) побеждает меньший излишек картона: 5 против 105. Выбираем Plan A.",
+        "expIt": "Passaggio 1: Scaliamo i fabbisogni da 6 a 9 pannelli (fattore 9/6 = 1,5):\n• Cartoncino: 330 × 1,5 = 495 fogli; Inchiostro: 400 × 1,5 = 600 ml.\nPassaggio 2: Verifichiamo i piani:\n• Piano A: 500 fogli (✓), 800 ml (✓) -> 4 confezioni, eccedenza cartoncino = 5.\n• Piano B: 600 fogli (✓), 650 ml (✓) -> 4 confezioni, eccedenza cartoncino = 105.\n• Piani C e D non coprono i requisiti; Piano E usa 6 confezioni.\nPassaggio 3: A parità di confezioni (4), vince la minore eccedenza di cartoncino: Piano A (5 < 105)."
+    },
+    {
+        "id": "logic-10-four-classes-strict-majority-audit",
+        "title": "Refuting a Strict-Majority Claim",
+        "q": "At a school, four classes took the same test, and every student belongs to exactly one class. The table gives the enrolment in each class. The principal reports that exactly 60 students passed altogether and claims, \"More than half the students passed in every class.\" An audit will establish one additional fact about one class. Which possible finding would make this claim impossible, whereas each other finding could still fit the total?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">CLASS</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">STUDENTS ENROLLED</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">A</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">18</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">B</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">22</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">C</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">20</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">D</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">24</td></tr></tbody></table></div>",
+        "options": [
+            "Class A had 10 passes.",
+            "Class B had 11 passes.",
+            "Class C had 12 passes.",
+            "Class D had 14 passes.",
+            "Class A had 16 passes."
+        ],
+        "ans": 1,
+        "expEn": "Step 1: 'More than half' is a STRICT inequality (> 50%):\n• Class A (18): needs ≥ 10 passes\n• Class B (22): needs ≥ 12 passes (half is 11, so 11 is NOT more than half!)\n• Class C (20): needs ≥ 11 passes\n• Class D (24): needs ≥ 13 passes.\nStep 2: Immediately, Option B ('Class B had 11 passes') directly violates 'more than half' for Class B (11 = 50%, not > 50%).\nStep 3: Check that the other four options can all fit the total of 60 passes (minimum required across all 4 classes is 10 + 12 + 11 + 13 = 46 ≤ 60, and even with A = 16, remaining classes can sum to 44 within their maximums 22 + 20 + 24 = 66). Thus Option B is the unique impossible finding.",
+        "expRu": "Шаг 1: «Больше половины» — строгое неравенство (> 50%). Минимальное число сдавших в каждом классе:\n• Класс A (18): минимум 10\n• Класс B (22): минимум 12 (половина — ровно 11, этого недостаточно!)\n• Класс C (20): минимум 11\n• Класс D (24): минимум 13.\nШаг 2: Факт «в классе B сдали 11 человек» (вариант B) напрямую опровергает утверждение, так как 11 — это ровно половина, а не больше половины.\nШаг 3: Все остальные варианты не нарушают ни порог в своём классе, ни общую сумму 60 (минимум по всем классам 10 + 12 + 11 + 13 = 46 ≤ 60, максимум 84). Ответ: B.",
+        "expIt": "Passaggio 1: «Più della metà» richiede una disuguaglianza stretta (> 50%):\n• Classe A (18): almeno 10; Classe B (22): almeno 12 (11 è esattamente la metà, non più della metà!); Classe C (20): almeno 11; Classe D (24): almeno 13.\nPassaggio 2: L'opzione B (11 promossi nella classe B) rende subito impossibile l'affermazione del preside, mentre tutte le altre sono compatibili con il totale di 60 promossi."
+    },
+    {
+        "id": "logic-11-fan-heater-equivalence-incompatibility",
+        "title": "Equivalence vs. Incompatibility Under Optimization Rules",
+        "q": "At a community hall, a fan and a heater can each be on or off. Each device uses 3 units of power, and the limit is 5 units. The organiser must choose a setup with the greatest possible number of devices while staying within the limit. For this question, the possible cases are the setups that satisfy this selection rule.<br><b>Pair 1:</b> \"The fan is on.\" / \"The heater is on.\"<br><b>Pair 2:</b> \"The fan is on.\" / \"The heater is off.\"<br>Which option gives the correct classifications?",
+        "options": [
+            "Pair 1: incompatible; Pair 2: compatible but not equivalent",
+            "Pair 1: equivalent; Pair 2: equivalent",
+            "Pair 1: compatible but not equivalent; Pair 2: equivalent",
+            "Pair 1: incompatible; Pair 2: incompatible",
+            "Pair 1: incompatible; Pair 2: equivalent"
+        ],
+        "ans": 4,
+        "expEn": "Step 1: List all valid setups under the selection rule (power ≤ 5, maximum number of devices):\n• Both on: 3 + 3 = 6 > 5 (forbidden).\n• Both off: 0 devices (not maximal, because 1 device is allowed).\n• Only two setups satisfy the rule: Case 1 = (Fan ON, Heater OFF) and Case 2 = (Fan OFF, Heater ON).\nStep 2: Classify Pair 1 ('Fan is on' vs. 'Heater is on'): in neither valid case are both true -> INCOMPATIBLE.\nStep 3: Classify Pair 2 ('Fan is on' vs. 'Heater is off'):\n• In Case 1: both are TRUE.\n• In Case 2: both are FALSE.\nBecause they have the exact same truth value in EVERY allowed setup, Pair 2 is EQUIVALENT.\nStep 4: Correct answer is Option E.",
+        "expRu": "Шаг 1: Выпишем все допустимые конфигурации по правилу (мощность ≤ 5 и максимальное число устройств):\n• Оба включены: 6 > 5 (нельзя).\n• Оба выключены: 0 устройств (не максимум, ведь можно включить 1 устройство).\n• Остаётся ровно два допустимых состояния: (Вентилятор ВКЛ, Обогреватель ВЫКЛ) и (Вентилятор ВЫКЛ, Обогреватель ВКЛ).\nШаг 2: Пара 1 («Вентилятор включён» и «Обогреватель включён»): ни в одном допустимом состоянии оба не истинны одновременно -> incompatible.\nШаг 3: Пара 2 («Вентилятор включён» и «Обогреватель выключен»): в первом состоянии оба истинны, во втором оба ложны — их значения истинности совпадают всегда -> equivalent.\nШаг 4: Верный ответ — E.",
+        "expIt": "Passaggio 1: Le uniche configurazioni ammesse (potenza ≤ 5 e numero massimo di dispositivi, cioè esattamente 1) sono:\n• Caso 1: Ventilatore ON, Stufa OFF;\n• Caso 2: Ventilatore OFF, Stufa ON.\nPassaggio 2: Coppia 1 (entrambi ON) non è mai vera contemporaneamente -> incompatible.\nPassaggio 3: Coppia 2 (Ventilatore ON / Stufa OFF) è vera-vera nel Caso 1 e falsa-falsa nel Caso 2 -> equivalent. Risposta E."
+    },
+    {
+        "id": "logic-12-three-classes-max-exactly-one",
+        "title": "Maximizing 'Exactly One' in Three Overlapping Sets",
+        "q": "A gym surveys 100 members about three optional classes: yoga (A), cycling (B), and swimming (C). Every surveyed member attended at least one of the three classes, and a member could attend more than one. The records show 50 members in each class, with no pairwise overlap counts available. What is the greatest possible number of members who attended exactly one class?",
+        "options": [
+            "50 members",
+            "25 members",
+            "100 members",
+            "75 members",
+            "150 members"
+        ],
+        "ans": 3,
+        "expEn": "Step 1: Let x_1, x_2, x_3 be the numbers of members attending exactly 1, exactly 2, and all 3 classes.\nStep 2: Write the two exact totals:\n• Total members: x_1 + x_2 + x_3 = 100\n• Total class attendances: x_1 + 2x_2 + 3x_3 = 50 + 50 + 50 = 150.\nStep 3: Subtract the first equation from the second: x_2 + 2x_3 = 50.\nStep 4: We want to maximize x_1 = 100 − (x_2 + x_3). Since x_2 + x_3 = 50 − x_3, maximizing x_1 means maximizing x_3. From x_2 + 2x_3 = 50 with x_2 ≥ 0, the maximum is x_3 = 25 (with x_2 = 0).\nStep 5: Then x_1 = 100 − 25 = 75 members (achievable with 25 in A only, 25 in B only, 25 in C only, and 25 in all three).",
+        "expRu": "Шаг 1: Обозначим через x_1, x_2, x_3 число людей, посетивших ровно 1, ровно 2 и все 3 занятия.\nШаг 2: Составим систему из двух уравнений:\n• Всего людей: x_1 + x_2 + x_3 = 100\n• Сумма посещений по всем секциям: x_1 + 2x_2 + 3x_3 = 50 + 50 + 50 = 150.\nШаг 3: Вычтем первое уравнение из второго: x_2 + 2x_3 = 50.\nШаг 4: Чтобы максимизировать x_1 = 100 − (x_2 + x_3) = 50 + x_3, нужно сделать x_3 максимальным. При x_2 = 0 получаем x_3 = 25.\nШаг 5: Тогда x_1 = 75 (реализуется: по 25 человек в каждой секции отдельно и 25 сразу во всех трёх).",
+        "expIt": "Passaggio 1: Indichiamo con x_1, x_2, x_3 il numero di iscritti che frequentano esattamente 1, 2 o 3 corsi.\nPassaggio 2: Abbiamo x_1 + x_2 + x_3 = 100 e x_1 + 2x_2 + 3x_3 = 150.\nPassaggio 3: Sottraendo: x_2 + 2x_3 = 50. Poiché x_1 = 100 − (x_2 + x_3) = 50 + x_3, per massimizzare x_1 dobbiamo massimizzare x_3.\nPassaggio 4: Il massimo si ottiene per x_2 = 0 e x_3 = 25, dando x_1 = 75 iscritti (opzione D)."
+    },
+    {
+        "id": "logic-13-negation-at-least-bus-bicycle",
+        "title": "Negating 'At Least' Statements",
+        "q": "A school has 8 students. Each student chose exactly one of the bus and the bicycle for a trip. The statement \"At least 3 students chose the bicycle\" is false. Which statement about the bus is certainly true?",
+        "options": [
+            "Exactly 5 students chose the bus.",
+            "At least 6 students chose the bus.",
+            "At most 5 students chose the bus.",
+            "Exactly 6 students chose the bus.",
+            "At least 7 students chose the bus."
+        ],
+        "ans": 1,
+        "expEn": "Step 1: Let B be the number of bicycle riders and U be the number of bus riders, so B + U = 8.\nStep 2: The statement 'B ≥ 3' is FALSE, which means its logical negation holds: B < 3, i.e., B ≤ 2 (so B ∈ {0, 1, 2}).\nStep 3: Substitute into U = 8 − B: since B ≤ 2, we get U ≥ 8 − 2 = 6.\nStep 4: Thus 'At least 6 students chose the bus' is certainly true (Option B). We cannot say 'exactly 6' or 'at least 7' because U could be 6, 7, or 8.",
+        "expRu": "Шаг 1: Пусть B — число выбравших велосипед, U — автобус, причём B + U = 8.\nШаг 2: Утверждение «как минимум 3 выбрали велосипед» (B ≥ 3) ЛОЖНО, значит верно его отрицание: B ≤ 2 (то есть 0, 1 или 2).\nШаг 3: Тогда автобус выбрали U = 8 − B ≥ 6 учеников.\nШаг 4: Гарантированно верно 'At least 6 students chose the bus' (вариант B). Варианты «ровно 6» и «не меньше 7» не обязаны выполняться.",
+        "expIt": "Passaggio 1: Sia B il numero di studenti in bici e U in autobus, con B + U = 8.\nPassaggio 2: Negare «almeno 3 hanno scelto la bici» (B ≥ 3) equivale a B ≤ 2.\nPassaggio 3: Di conseguenza U = 8 − B ≥ 6: è certamente vera 'At least 6 students chose the bus' (opzione B)."
+    },
+    {
+        "id": "logic-14-weekend-challenge-conjunction-rule",
+        "title": "Dual-Condition Qualification from Bar Chart Data",
+        "q": "The table shows the points earned by five teams in a weekend challenge. The final-entry rule is that a team qualifies precisely when it has at least 48 points and no more than 2 penalty marks. Which team qualifies for the final?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">TEAM</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">POINTS</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Red</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">46</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Blue</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">52</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Green</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">49</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Gold</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">47</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Silver</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">60</td></tr></tbody></table></div>",
+        "options": [
+            "Red, with 1 penalty mark",
+            "Blue, with 3 penalty marks",
+            "Green, with 2 penalty marks",
+            "Gold, with no penalty marks",
+            "Silver, with 4 penalty marks"
+        ],
+        "ans": 2,
+        "expEn": "Step 1: Both conditions must hold simultaneously: points ≥ 48 AND penalties ≤ 2.\nStep 2: Check each team:\n• Red: 46 < 48 (fails points).\n• Blue: 52 ≥ 48, but 3 > 2 (fails penalties).\n• Green: 49 ≥ 48 (✓) AND 2 ≤ 2 (✓) -> QUALIFIES!\n• Gold: 47 < 48 (fails points).\n• Silver: 60 ≥ 48, but 4 > 2 (fails penalties).\nStep 3: Only Green qualifies (Option C).",
+        "expRu": "Шаг 1: Команда проходит в финал, только если одновременно выполнены оба условия: баллы ≥ 48 И штрафы ≤ 2.\nШаг 2: Проверим каждую команду:\n• Red (46) и Gold (47) не набирают 48 баллов.\n• Blue (3 штрафа) и Silver (4 штрафа) превышают лимит по штрафам.\n• Green: 49 ≥ 48 и 2 ≤ 2 — проходит!\nШаг 3: Верный ответ — C.",
+        "expIt": "Passaggio 1: Servono contemporaneamente punti ≥ 48 e penalità ≤ 2.\nPassaggio 2: Red (46) e Gold (47) non raggiungono 48 punti; Blue (3) e Silver (4) superano 2 penalità.\nPassaggio 3: Solo Green (49 punti, 2 penalità) soddisfa entrambe le condizioni (opzione C)."
+    },
+    {
+        "id": "logic-15-library-combined-weighted-rate",
+        "title": "Combined On-Time Return Rate (Weighted Average Trap)",
+        "q": "A public library reviewed whether loans were returned by their due dates. Its report separates the loans into four borrower groups. The manager wants one on-time-return rate for adult and teenage borrowers together, rather than a separate rate for either group. Every loan belongs to exactly one row, and all figures refer to the same month. Which percentage is the combined on-time-return rate for those two groups?<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">BORROWER GROUP</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">LOANS</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">RETURNED ON TIME</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Adults</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">30</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">15</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Teenagers</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">20</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">12</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Seniors</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">20</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">8</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Visitors</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">10</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">8</td></tr></tbody></table></div>",
+        "options": [
+            "54%",
+            "55%",
+            "50%",
+            "40%",
+            "80%"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: Never simply average the two group percentages (50% and 60% would wrongly give 55% because the group sizes differ!).\nStep 2: Add the raw counts for Adults and Teenagers:\n• Total loans = 30 + 20 = 50\n• Returned on time = 15 + 12 = 27.\nStep 3: Compute the combined rate: (27 / 50) × 100% = 54%.",
+        "expRu": "Шаг 1: Важно не усреднять проценты напрямую (у Adults 50%, у Teenagers 60% — их среднее 55% неверно, потому что группы разного размера!).\nШаг 2: Сложим исходные числа для Adults и Teenagers:\n• Всего выдач: 30 + 20 = 50\n• Возвращено вовремя: 15 + 12 = 27.\nШаг 3: Общая доля: 27 / 50 = 0,54 = 54% (вариант A).",
+        "expIt": "Passaggio 1: Non bisogna fare la media semplice delle percentuali (50% e 60% darebbero l'errato 55%), perché i gruppi hanno dimensioni diverse.\nPassaggio 2: Sommiamo i dati grezzi di Adults e Teenagers: prestiti totali = 30 + 20 = 50; restituiti in tempo = 15 + 12 = 27.\nPassaggio 3: Il tasso combinato è (27 / 50) × 100% = 54% (opzione A)."
+    },
+    {
+        "id": "logic-16-arts-centre-grant-implication-chain",
+        "title": "Chaining 'Only If', Disjunction, and Existential Premise",
+        "q": "At a community arts centre, grant applications follow these complete rules: \"An application is accepted only if it has a signed form and either an interview record or a referral from a partner.\" \"If an application has a partner referral, it receives a preliminary review. If it receives a preliminary review, it is placed on the panel's final list.\" The centre reports that some accepted applications have no interview record. Which statement must be true?",
+        "options": [
+            "Every accepted application is on the panel's final list.",
+            "No accepted application is on the panel's final list.",
+            "Some accepted applications are on the panel's final list.",
+            "Every application on the panel's final list is accepted.",
+            "Some accepted applications have neither an interview nor a partner referral."
+        ],
+        "ans": 2,
+        "expEn": "Step 1: Break down the rule for an accepted application:\nAccepted -> Signed Form AND (Interview Record OR Partner Referral).\nStep 2: We are told that SOME accepted applications have NO interview record. Since they are accepted, they MUST satisfy the other branch of the OR: they MUST have a partner referral.\nStep 3: Follow the implication chain for those applications:\nPartner Referral -> Preliminary Review -> Panel's Final List.\nStep 4: Therefore, 'Some accepted applications are on the panel's final list' MUST be true (Option C). (Note: Option A fails because accepted applications that had an interview instead of a referral don't have to be on the final list; Option D reverses the implication.)",
+        "expRu": "Шаг 1: Разберём правило: Принята → Подписанная форма И (Собеседование ИЛИ Рекомендация партнёра).\nШаг 2: По условию НЕКОТОРЫЕ принятые заявки не имеют собеседования. Значит, чтобы быть принятыми, они обязаны иметь рекомендацию партнёра.\nШаг 3: По цепочке: Рекомендация партнёра → Предварительное рассмотрение → Финальный список жюри.\nШаг 4: Следовательно, гарантированно верно 'Some accepted applications are on the panel's final list' (вариант C). Вариант A неверен для заявок с собеседованием без рекомендации, а D разворачивает следствие назад.",
+        "expIt": "Passaggio 1: La regola dice: Accettata → Modulo firmato E (Colloquio O Referenza di un partner).\nPassaggio 2: Alcune domande accettate non hanno il colloquio, quindi devono avere la referenza di un partner.\nPassaggio 3: Per la catena di implicazioni: Referenza → Revisione preliminare → Lista finale della commissione.\nPassaggio 4: Dunque 'Some accepted applications are on the panel's final list' è certamente vera (opzione C)."
+    },
+    {
+        "id": "logic-17-theatre-workshops-scheduling",
+        "title": "Time-Window & Non-Overlap Scheduling Constraints",
+        "q": "At a community theatre, volunteers may supervise a workshop only if they arrive before it starts and stay until it ends. A volunteer cannot supervise two workshops simultaneously. Workshops are W: 13:00–13:40, X: 13:30–14:00, and Y: 14:00–14:30. An ending exactly when another workshop starts is not simultaneous. Which assignment is not ruled out?",
+        "options": [
+            "Lena supervises W; arrives 12:55, leaves 13:35.",
+            "Noah supervises X and Y; arrives 13:25, leaves 14:35.",
+            "Ola supervises W and X; arrives 12:50, leaves 14:05.",
+            "Pavel supervises Y; arrives 14:05, leaves 14:35.",
+            "Quinn supervises X; arrives 13:25, leaves 13:55."
+        ],
+        "ans": 1,
+        "expEn": "Step 1: Check each volunteer against the three rules (arrive before start, stay until end, no overlap):\n• Lena (W: 13:00–13:40): leaves at 13:35 < 13:40 -> ruled out.\n• Noah (X: 13:30–14:00, Y: 14:00–14:30): arrives 13:25 < 13:30, leaves 14:35 > 14:30, and X ends at 14:00 right when Y starts (allowed!) -> VALID.\n• Ola (W and X): W (13:00–13:40) and X (13:30–14:00) overlap from 13:30 to 13:40 -> ruled out.\n• Pavel (Y: 14:00–14:30): arrives late at 14:05 -> ruled out.\n• Quinn (X: 13:30–14:00): leaves early at 13:55 -> ruled out.\nStep 2: Only Noah's assignment is allowed (Option B).",
+        "expRu": "Шаг 1: Проверим каждого волонтёра по правилам (прийти до начала, уйти не раньше конца, без накладок):\n• Lena (W: 13:00–13:40): уходит в 13:35 — раньше окончания.\n• Noah (X: 13:30–14:00 и Y: 14:00–14:30): приходит в 13:25 (до 13:30), уходит в 14:35 (после 14:30), стык ровно в 14:00 разрешён — ПОДХОДИТ.\n• Ola (W и X): мастер-классы пересекаются с 13:30 до 13:40.\n• Pavel (Y): опаздывает на 5 минут (приходит в 14:05).\n• Quinn (X): уходит раньше (в 13:55 вместо 14:00).\nШаг 2: Единственный допустимый вариант — B.",
+        "expIt": "Passaggio 1: Verifichiamo ogni assegnazione rispetto alle tre regole:\n• Lena (W 13:00–13:40) esce alle 13:35 (presto); Ola (W e X) ha sovrapposizione 13:30–13:40; Pavel (Y) arriva alle 14:05 (tardi); Quinn (X) esce alle 13:55 (presto).\n• Noah (X 13:30–14:00 e Y 14:00–14:30) arriva alle 13:25, esce alle 14:35 e il passaggio esatto alle 14:00 è consentito.\nPassaggio 2: L'unica assegnazione valida è B."
+    },
+    {
+        "id": "logic-18-ecb-discount-rate-leap-year",
+        "title": "Linear System & Leap Year Constraint (ECB Rate)",
+        "q": "Mark carefully analyzed his financial portfolio and found out that every time the European Central Bank (ECB) increases its discount rate by a decimal point his revenue decreases by 100 €. On the other hand, if the ECB lowers its discount rate by a decimal point his revenue increases by 65 €. In February 2012 (leap year) the ECB has not changed the discount rate for 19 days; when it did change the rate, the variation was always of a single decimal point. Assuming the ECB can vary its discount rate only once a day, how many times did it make a positive change in the rate if Mark's revenue increased by 155 € at the end of the month?",
         "options": [
             "4",
             "9",
@@ -13,358 +283,30 @@ window.DB_LOGIC = [
             "8"
         ],
         "ans": 3,
-        "expEn": "Step 1: February 2012 has 29 days; with 19 unchanged days, there are 10 days with a rate change (u + d = 10, where u is increases and d is decreases).\nStep 2: Revenue change is -100u + 65d = 155. Substituting d = 10 - u gives -100u + 650 - 65u = 155 -> 165u = 495 -> u = 3 (and d = 7).\nStep 3: Thus the ECB raised the rate 3 times.",
-        "expRu": "Шаг 1: В високосном феврале 2012 года 29 дней; за вычетом 19 дней без изменений остаётся 10 дней с изменением ставки: u + d = 10 (u — повышений, d — понижений).\nШаг 2: Изменение дохода равно -100u + 65d = 155. Подставив d = 10 - u, получаем -165u + 650 = 155 -> 165u = 495 -> u = 3 (d = 7).\nШаг 3: Ставку повышали 3 раза."
+        "expEn": "Step 1: Since 2012 was a leap year, February 2012 had 29 days.\nStep 2: The rate did not change for 19 days, so it changed on 29 − 19 = 10 days.\nStep 3: Let p be the number of positive changes (increases); then there were 10 − p negative changes (decreases).\nStep 4: Set up the revenue equation: −100p + 65(10 − p) = 155 -> −100p + 650 − 65p = 155 -> 165p = 495 -> p = 3.",
+        "expRu": "Шаг 1: 2012 год — високосный, поэтому в феврале было 29 дней (важная деталь условия!).\nШаг 2: Ставка не менялась 19 дней, значит она менялась ровно 29 − 19 = 10 дней.\nШаг 3: Пусть p — число повышений ставки, тогда понижений было 10 − p.\nШаг 4: Составим уравнение для изменения дохода: −100p + 65(10 − p) = 155 -> 650 − 165p = 155 -> 165p = 495 -> p = 3.",
+        "expIt": "Passaggio 1: Il 2012 era bisestile, quindi febbraio aveva 29 giorni.\nPassaggio 2: Il tasso è cambiato per 29 − 19 = 10 giorni.\nPassaggio 3: Sia p il numero di aumenti e 10 − p il numero di riduzioni: −100p + 65(10 − p) = 155 -> 650 − 165p = 155 -> 165p = 495 -> p = 3."
     },
     {
-        "id": "prac-logic-002",
-        "title": "ECB Rate & Portfolio Balance (Analog 1)",
-        "q": "Each time a central bank raises a benchmark rate by one step, a trader loses 80 €; each time it lowers the rate by one step, the trader gains 50 €. Across 12 days, the rate was unchanged on 6 days, and each change was one step. If the trader's net gain was 40 €, how many times was the rate raised?",
+        "id": "logic-19-administrative-board-fractions-overlap",
+        "title": "Guaranteed Overlap of Fractional Subsets (Pigeonhole)",
+        "q": "A third of the members of the Administrative Board of a company voted in favor of the restructuring plan; three quarters of the members of the same Board voted in favor of the budget approval. Therefore we can be sure that:",
         "options": [
-            "2",
-            "4",
-            "3",
-            "5",
-            "6"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Change days = 12 - 6 = 6, so u + d = 6.\nStep 2: -80u + 50(6 - u) = 40 -> -130u = -260 -> u = 2 (and d = 4).\nStep 3: The rate was raised 2 times.",
-        "expRu": "Шаг 1: Дней с изменением ставки 12 - 6 = 6, то есть u + d = 6.\nШаг 2: -80u + 50(6 - u) = 40 -> -130u = -260 -> u = 2 (d = 4).\nШаг 3: Ставку повышали 2 раза."
-    },
-    {
-        "id": "prac-logic-003",
-        "title": "ECB Rate & Portfolio Balance (Analog 2)",
-        "q": "An investor earns 70 € every time an index drops by 1 point and loses 90 € every time it rises by 1 point. In a 30-day month with 22 unchanged days, each change was 1 point. If the net result was +240 €, how many times did the index rise?",
-        "options": [
-            "5",
-            "3",
-            "7",
-            "2",
-            "6"
-        ],
-        "ans": 3,
-        "expEn": "Step 1: Change days = 30 - 22 = 8, so r + f = 8.\nStep 2: -90r + 70(8 - r) = 240 -> -160r = -320 -> r = 2 (and f = 6).\nStep 3: The index rose 2 times.",
-        "expRu": "Шаг 1: Дней с изменением 30 - 22 = 8: r + f = 8.\nШаг 2: -90r + 70(8 - r) = 240 -> -160r = -320 -> r = 2 (f = 6).\nШаг 3: Индекс вырос 2 раза."
-    },
-    {
-        "id": "prac-logic-004",
-        "title": "Rate & Balance Model #1",
-        "q": "Each upward step of a rate costs 60 €, while each downward step yields 40 €. Across 10 days, 4 days had no change, and each change was a single step. If the net result was 40 €, how many upward steps occurred?",
-        "options": [
-            "0",
-            "3",
-            "2",
-            "4",
-            "1"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Total change steps = 10 - 4 = 6, so u + d = 6.\nStep 2: -60u + 40(6 - u) = 40 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 10 - 4 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -60u + 40(6 - u) = 40 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-005",
-        "title": "Rate & Balance Model #2",
-        "q": "Each upward step of a rate costs 50 €, while each downward step yields 30 €. Across 14 days, 8 days had no change, and each change was a single step. If the net result was 20 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "4",
-            "2",
-            "3",
-            "5"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Total change steps = 14 - 8 = 6, so u + d = 6.\nStep 2: -50u + 30(6 - u) = 20 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 14 - 8 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -50u + 30(6 - u) = 20 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-006",
-        "title": "Rate & Balance Model #3",
-        "q": "Each upward step of a rate costs 75 €, while each downward step yields 50 €. Across 15 days, 9 days had no change, and each change was a single step. If the net result was 50 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "5",
-            "3",
-            "2",
-            "4"
-        ],
-        "ans": 3,
-        "expEn": "Step 1: Total change steps = 15 - 9 = 6, so u + d = 6.\nStep 2: -75u + 50(6 - u) = 50 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 15 - 9 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -75u + 50(6 - u) = 50 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-007",
-        "title": "Rate & Balance Model #4",
-        "q": "Each upward step of a rate costs 60 €, while each downward step yields 45 €. Across 12 days, 7 days had no change, and each change was a single step. If the net result was 15 €, how many upward steps occurred?",
-        "options": [
-            "0",
-            "4",
-            "1",
-            "3",
-            "2"
-        ],
-        "ans": 4,
-        "expEn": "Step 1: Total change steps = 12 - 7 = 5, so u + d = 5.\nStep 2: -60u + 45(5 - u) = 15 gives u = 2 and d = 3.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 12 - 7 = 5, то есть u + d = 5.\nШаг 2: Из уравнения -60u + 45(5 - u) = 15 находим u = 2 и d = 3.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-008",
-        "title": "Rate & Balance Model #5",
-        "q": "Each upward step of a rate costs 80 €, while each downward step yields 40 €. Across 18 days, 12 days had no change, and each change was a single step. If the net result was 0 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "5",
-            "3",
-            "4",
-            "2"
-        ],
-        "ans": 4,
-        "expEn": "Step 1: Total change steps = 18 - 12 = 6, so u + d = 6.\nStep 2: -80u + 40(6 - u) = 0 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 18 - 12 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -80u + 40(6 - u) = 0 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-009",
-        "title": "Rate & Balance Model #6",
-        "q": "Each upward step of a rate costs 70 €, while each downward step yields 50 €. Across 16 days, 10 days had no change, and each change was a single step. If the net result was 60 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "4",
-            "3",
-            "2",
-            "5"
-        ],
-        "ans": 3,
-        "expEn": "Step 1: Total change steps = 16 - 10 = 6, so u + d = 6.\nStep 2: -70u + 50(6 - u) = 60 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 16 - 10 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -70u + 50(6 - u) = 60 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-010",
-        "title": "Rate & Balance Model #7",
-        "q": "Each upward step of a rate costs 90 €, while each downward step yields 60 €. Across 20 days, 14 days had no change, and each change was a single step. If the net result was 60 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "5",
-            "4",
-            "2",
-            "3"
-        ],
-        "ans": 3,
-        "expEn": "Step 1: Total change steps = 20 - 14 = 6, so u + d = 6.\nStep 2: -90u + 60(6 - u) = 60 gives u = 2 and d = 4.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 20 - 14 = 6, то есть u + d = 6.\nШаг 2: Из уравнения -90u + 60(6 - u) = 60 находим u = 2 и d = 4.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-011",
-        "title": "Rate & Balance Model #8",
-        "q": "Each upward step of a rate costs 55 €, while each downward step yields 35 €. Across 11 days, 6 days had no change, and each change was a single step. If the net result was -5 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "3",
-            "4",
-            "2",
-            "5"
-        ],
-        "ans": 3,
-        "expEn": "Step 1: Total change steps = 11 - 6 = 5, so u + d = 5.\nStep 2: -55u + 35(5 - u) = -5 gives u = 2 and d = 3.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 11 - 6 = 5, то есть u + d = 5.\nШаг 2: Из уравнения -55u + 35(5 - u) = -5 находим u = 2 и d = 3.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-012",
-        "title": "Rate & Balance Model #9",
-        "q": "Each upward step of a rate costs 65 €, while each downward step yields 45 €. Across 13 days, 8 days had no change, and each change was a single step. If the net result was 5 €, how many upward steps occurred?",
-        "options": [
-            "1",
-            "4",
-            "2",
-            "3",
-            "5"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Total change steps = 13 - 8 = 5, so u + d = 5.\nStep 2: -65u + 45(5 - u) = 5 gives u = 2 and d = 3.\nStep 3: Thus 2 upward steps occurred.",
-        "expRu": "Шаг 1: Число шагов изменения равно 13 - 8 = 5, то есть u + d = 5.\nШаг 2: Из уравнения -65u + 45(5 - u) = 5 находим u = 2 и d = 3.\nШаг 3: Повышений было 2."
-    },
-    {
-        "id": "prac-logic-013",
-        "title": "Board Voting Overlap",
-        "q": "One-third of the members of a company's Administrative Board voted in favor of the restructuring plan, and three-quarters of the same Board voted in favor of budget approval. Therefore, we can be sure that:",
-        "options": [
-            "at least one member of the Board voted in favor of both the budget approval and the restructuring plan",
+            "at least one member of the Board voted in favor of the budget approval and in favor of the restructuring plan",
             "those who voted in favor of the restructuring plan also voted in favor of the budget approval",
             "no members of the Board voted against the restructuring plan and against the budget approval",
             "some members of the Board voted against the restructuring plan and against the budget approval",
             "those who voted in favor of the budget approval also voted in favor of the restructuring plan"
         ],
         "ans": 0,
-        "expEn": "Step 1: The two positive shares are 1/3 and 3/4, whose sum is 1/3 + 3/4 = 13/12 > 1 (100% of the Board).\nStep 2: Because the sum of the two affirmative groups exceeds the whole Board, their overlap cannot be empty.\nStep 3: Hence at least one member voted in favor of both.",
-        "expRu": "Шаг 1: Сумма долей проголосовавших «за» равна 1/3 + 3/4 = 13/12 > 1 (больше всего состава совета).\nШаг 2: По принципу пересечения множеств эти группы гарантированно пересекаются.\nШаг 3: Значит, хотя бы один член совета проголосовал «за» оба решения."
+        "expEn": "Step 1: Add the fractions of the Board in the two groups: 1/3 + 3/4 = 4/12 + 9/12 = 13/12 > 1.\nStep 2: Because the sum of the two fractions strictly exceeds 1 (100% of the Board), the two groups CANNOT be disjoint: their overlap must be at least 13/12 − 1 = 1/12 of the Board (at least 1 member).\nStep 3: Thus 'at least one member voted in favor of both' MUST be true (Option A). Options B–E are all possible to falsify with a 12-member board.",
+        "expRu": "Шаг 1: Сложим доли совета директоров в двух группах: 1/3 + 3/4 = 4/12 + 9/12 = 13/12 > 1.\nШаг 2: Так как сумма долей строго больше 1 (100% совета), эти два множества не могут не пересекаться — их пересечение составляет не меньше 13/12 − 1 = 1/12 совета (как минимум 1 человек).\nШаг 3: Значит, гарантированно верно, что хотя бы один член совета проголосовал за оба решения (вариант A).",
+        "expIt": "Passaggio 1: Sommiamo le due frazioni del Consiglio: 1/3 + 3/4 = 13/12 > 1.\nPassaggio 2: Poiché la somma supera l'intero, i due gruppi devono sovrapporsi per almeno 1/12 del Consiglio (almeno un membro).\nPassaggio 3: È quindi certamente vera l'opzione A."
     },
     {
-        "id": "prac-logic-014",
-        "title": "Board Voting Overlap (Analog 1)",
-        "q": "Two-thirds of the delegates at a conference support Proposal X, and three-fifths of the same delegates support Proposal Y. Therefore, we can be sure that:",
-        "options": [
-            "at least one delegate supports both Proposal X and Proposal Y",
-            "every delegate who supports Proposal X also supports Proposal Y",
-            "no delegate opposes both Proposal X and Proposal Y",
-            "every delegate who supports Proposal Y also supports Proposal X",
-            "more than half of the delegates oppose both proposals"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 2/3 + 3/5 = 19/15 > 1.\nStep 2: Since the sum exceeds 100%, the two supporting groups must overlap.\nStep 3: At least one delegate supports both proposals.",
-        "expRu": "Шаг 1: 2/3 + 3/5 = 19/15 > 1.\nШаг 2: Поскольку сумма долей больше целого, множества сторонников пересекаются.\nШаг 3: Верный вариант — хотя бы один делегат поддерживает оба предложения."
-    },
-    {
-        "id": "prac-logic-015",
-        "title": "Board Voting Overlap (Analog 2)",
-        "q": "Three-fifths of the committee members approved the new syllabus, and half of the same committee approved the lab schedule. Therefore, we can be sure that:",
-        "options": [
-            "at least one committee member approved both the syllabus and the lab schedule",
-            "all members who approved the syllabus also approved the lab schedule",
-            "no member rejected both the syllabus and the lab schedule",
-            "all members who approved the lab schedule also approved the syllabus",
-            "at least half of the committee rejected both"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 3/5 + 1/2 = 11/10 > 1.\nStep 2: The sum of approving fractions exceeds 1, guaranteeing non-empty overlap.\nStep 3: At least one member approved both.",
-        "expRu": "Шаг 1: 3/5 + 1/2 = 11/10 > 1.\nШаг 2: Сумма долей больше 1, поэтому группы пересекаются.\nШаг 3: Хотя бы один член комиссии одобрил оба пункта."
-    },
-    {
-        "id": "prac-logic-016",
-        "title": "Set Overlap Deduction #1",
-        "q": "A share of 3/4 of a group chose Option A, and a share of 2/5 of the same group chose Option B. Since 3/4 + 2/5 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "half reject both"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 3/4 + 2/5 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 3/4 + 2/5 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-017",
-        "title": "Set Overlap Deduction #2",
-        "q": "A share of 4/5 of a group chose Option A, and a share of 1/3 of the same group chose Option B. Since 4/5 + 1/3 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "none are undecided"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 4/5 + 1/3 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 4/5 + 1/3 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-018",
-        "title": "Set Overlap Deduction #3",
-        "q": "A share of 2/3 of a group chose Option A, and a share of 4/7 of the same group chose Option B. Since 2/3 + 4/7 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "majority reject both"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 2/3 + 4/7 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 2/3 + 4/7 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-019",
-        "title": "Set Overlap Deduction #4",
-        "q": "A share of 3/5 of a group chose Option A, and a share of 3/5 of the same group chose Option B. Since 3/5 + 3/5 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "all abstain"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 3/5 + 3/5 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 3/5 + 3/5 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-020",
-        "title": "Set Overlap Deduction #5",
-        "q": "A share of 5/6 of a group chose Option A, and a share of 1/4 of the same group chose Option B. Since 5/6 + 1/4 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "none abstain"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 5/6 + 1/4 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 5/6 + 1/4 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-021",
-        "title": "Set Overlap Deduction #6",
-        "q": "A share of 4/7 of a group chose Option A, and a share of 1/2 of the same group chose Option B. Since 4/7 + 1/2 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "none disagree"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 4/7 + 1/2 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 4/7 + 1/2 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-022",
-        "title": "Set Overlap Deduction #7",
-        "q": "A share of 3/4 of a group chose Option A, and a share of 1/3 of the same group chose Option B. Since 3/4 + 1/3 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "all disagree"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 3/4 + 1/3 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 3/4 + 1/3 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-023",
-        "title": "Set Overlap Deduction #8",
-        "q": "A share of 5/8 of a group chose Option A, and a share of 1/2 of the same group chose Option B. Since 5/8 + 1/2 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "none abstain"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 5/8 + 1/2 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 5/8 + 1/2 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-024",
-        "title": "Set Overlap Deduction #9",
-        "q": "A share of 2/3 of a group chose Option A, and a share of 1/2 of the same group chose Option B. Since 2/3 + 1/2 > 1, we can be sure that:",
-        "options": [
-            "at least one member chose both Option A and Option B",
-            "all A are B",
-            "none reject both",
-            "all B are A",
-            "none abstain"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 2/3 + 1/2 > 1, meaning the total affirmative share exceeds the size of the group.\nStep 2: Therefore at least one member belongs to both sets.\nStep 3: Option A is guaranteed.",
-        "expRu": "Шаг 1: Так как 2/3 + 1/2 > 1, суммарная доля превышает целое.\nШаг 2: Значит, хотя бы один участник выбрал оба варианта.\nШаг 3: Верный вариант — первый."
-    },
-    {
-        "id": "prac-logic-025",
-        "title": "Pond Bacteria Doubling",
-        "q": "Archaebacteria are single-celled organisms that reproduce by splitting into two once a day. Starting with one bacterium in a pond, the whole surface is covered in 30 days. How many days does it take to cover the whole surface if we start with two bacteria?",
+        "id": "logic-20-archaebacteria-doubling-pond",
+        "title": "Exponential Doubling Time Shift (Archaebacteria)",
+        "q": "Archaebacteria are single-celled organisms that live in ponds and reproduce by fission (i.e. each bacterium splits in two identical organisms). If you put one archaebacterium in a certain pond, it will reproduce by fission once a day; in 30 days, the whole pond surface will be completely covered by bacteria. How many days will it take to cover the whole surface, if we initially put two bacteria in the pond?",
         "options": [
             "30 days",
             "15 days",
@@ -373,898 +315,62 @@ window.DB_LOGIC = [
             "28 days"
         ],
         "ans": 3,
-        "expEn": "Step 1: One bacterium becomes two bacteria after 1 day.\nStep 2: Since starting with two bacteria skips that first doubling day, it reaches full coverage 1 day sooner: 30 - 1 = 29 days.\nStep 3: Notice we do not need the pond's surface area.",
-        "expRu": "Шаг 1: Одна бактерия за первый день делится надвое и становится двумя.\nШаг 2: Если сразу начать с двух бактерий, экономится один день: 30 - 1 = 29 дней.\nШаг 3: Площадь пруда знать не требуется."
+        "expEn": "Step 1: When starting with 1 bacterium, after Day 1 there are 2 bacteria, and from that state it takes 29 more days (30 − 1) to cover the whole pond.\nStep 2: Starting directly with 2 bacteria simply skips Day 1, so the pond will be completely covered in 29 days (Option D).\n(Classic trap: dividing 30 by 2 to get 15 days assumes linear growth instead of exponential doubling!)",
+        "expRu": "Шаг 1: Если начать с 1 бактерии, то через 1 день их станет 2, и с этого момента до полного заполнения пруда останется ровно 29 дней.\nШаг 2: Начав сразу с 2 бактерий, мы просто экономим первый день — пруд заполнится за 29 дней (вариант D).\n(Классическая ловушка — поделить 30 на 2 и выбрать 15 дней.)",
+        "expIt": "Passaggio 1: Partendo da 1 batterio, dopo il primo giorno ci sono 2 batteri e servono altri 29 giorni per coprire lo stagno.\nPassaggio 2: Iniziando direttamente con 2 batteri si risparmia esattamente 1 giorno, quindi servono 29 giorni (opzione D)."
     },
     {
-        "id": "prac-logic-026",
-        "title": "Pond Bacteria Doubling (Analog 1)",
-        "q": "A yeast culture doubles in volume every day. Starting with 1 unit of culture, a tank is filled in 20 days. How many days does it take to fill the tank starting with 2 units of culture?",
+        "id": "logic-21-exam-registration-contrapositive",
+        "title": "Necessary Condition & Contrapositive (De Morgan's Law)",
+        "q": "To successfully register for an exam, it is necessary that each student follows an online procedure or arrives two hours before the exam on the chosen date. This is equivalent to saying that:",
         "options": [
-            "20 days",
-            "10 days",
-            "19 days",
-            "18 days",
-            "It depends on tank volume"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units is equivalent to being 1 day ahead of starting with 1 unit.\nStep 2: Therefore it takes 20 - 1 = 19 days.",
-        "expRu": "Шаг 1: 2 единицы культуры вместо 1 соответствуют продвижению на 1 день вперёд.\nШаг 2: Бак заполнится за 20 - 1 = 19 дней."
-    },
-    {
-        "id": "prac-logic-027",
-        "title": "Pond Bacteria Doubling (Analog 2)",
-        "q": "A patch of duckweed doubles its area every day. Starting with 1 plant, a lake is covered in 40 days. Starting with 4 plants, how many days does it take to cover the lake?",
-        "options": [
-            "40 days",
-            "20 days",
-            "38 days",
-            "10 days",
-            "39 days"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: 1 plant -> 2 after day 1 -> 4 after day 2.\nStep 2: Starting with 4 plants saves 2 days, so it takes 40 - 2 = 38 days.",
-        "expRu": "Шаг 1: За 1-й день 1 растение даёт 2, за 2-й день — 4.\nШаг 2: Начиная с 4 растений, мы выигрываем 2 дня: 40 - 2 = 38 дней."
-    },
-    {
-        "id": "prac-logic-028",
-        "title": "Doubling Timeline #1",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 25 days. How many days does it take starting with 2 units?",
-        "options": [
-            "25 days",
-            "12.5 days",
-            "24 days",
-            "23 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units skips 1 doubling step(s).\nStep 2: Time needed is 25 - 1 = 24 days.",
-        "expRu": "Шаг 1: Старт с 2 единиц экономит 1 шаг(а) удвоения.\nШаг 2: Время составит 25 - 1 = 24 дней."
-    },
-    {
-        "id": "prac-logic-029",
-        "title": "Doubling Timeline #2",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 18 days. How many days does it take starting with 2 units?",
-        "options": [
-            "18 days",
-            "9 days",
-            "17 days",
-            "16 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units skips 1 doubling step(s).\nStep 2: Time needed is 18 - 1 = 17 days.",
-        "expRu": "Шаг 1: Старт с 2 единиц экономит 1 шаг(а) удвоения.\nШаг 2: Время составит 18 - 1 = 17 дней."
-    },
-    {
-        "id": "prac-logic-030",
-        "title": "Doubling Timeline #3",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 22 days. How many days does it take starting with 4 units?",
-        "options": [
-            "22 days",
-            "11 days",
-            "20 days",
-            "21 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 4 units skips 2 doubling step(s).\nStep 2: Time needed is 22 - 2 = 20 days.",
-        "expRu": "Шаг 1: Старт с 4 единиц экономит 2 шаг(а) удвоения.\nШаг 2: Время составит 22 - 2 = 20 дней."
-    },
-    {
-        "id": "prac-logic-031",
-        "title": "Doubling Timeline #4",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 35 days. How many days does it take starting with 2 units?",
-        "options": [
-            "35 days",
-            "17.5 days",
-            "34 days",
-            "33 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units skips 1 doubling step(s).\nStep 2: Time needed is 35 - 1 = 34 days.",
-        "expRu": "Шаг 1: Старт с 2 единиц экономит 1 шаг(а) удвоения.\nШаг 2: Время составит 35 - 1 = 34 дней."
-    },
-    {
-        "id": "prac-logic-032",
-        "title": "Doubling Timeline #5",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 16 days. How many days does it take starting with 4 units?",
-        "options": [
-            "16 days",
-            "8 days",
-            "14 days",
-            "15 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 4 units skips 2 doubling step(s).\nStep 2: Time needed is 16 - 2 = 14 days.",
-        "expRu": "Шаг 1: Старт с 4 единиц экономит 2 шаг(а) удвоения.\nШаг 2: Время составит 16 - 2 = 14 дней."
-    },
-    {
-        "id": "prac-logic-033",
-        "title": "Doubling Timeline #6",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 28 days. How many days does it take starting with 2 units?",
-        "options": [
-            "28 days",
-            "14 days",
-            "27 days",
-            "26 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units skips 1 doubling step(s).\nStep 2: Time needed is 28 - 1 = 27 days.",
-        "expRu": "Шаг 1: Старт с 2 единиц экономит 1 шаг(а) удвоения.\nШаг 2: Время составит 28 - 1 = 27 дней."
-    },
-    {
-        "id": "prac-logic-034",
-        "title": "Doubling Timeline #7",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 24 days. How many days does it take starting with 4 units?",
-        "options": [
-            "24 days",
-            "12 days",
-            "22 days",
-            "23 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 4 units skips 2 doubling step(s).\nStep 2: Time needed is 24 - 2 = 22 days.",
-        "expRu": "Шаг 1: Старт с 4 единиц экономит 2 шаг(а) удвоения.\nШаг 2: Время составит 24 - 2 = 22 дней."
-    },
-    {
-        "id": "prac-logic-035",
-        "title": "Doubling Timeline #8",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 32 days. How many days does it take starting with 2 units?",
-        "options": [
-            "32 days",
-            "16 days",
-            "31 days",
-            "30 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 2 units skips 1 doubling step(s).\nStep 2: Time needed is 32 - 1 = 31 days.",
-        "expRu": "Шаг 1: Старт с 2 единиц экономит 1 шаг(а) удвоения.\nШаг 2: Время составит 32 - 1 = 31 дней."
-    },
-    {
-        "id": "prac-logic-036",
-        "title": "Doubling Timeline #9",
-        "q": "A colony doubles once per day. Starting with 1 unit fills the container in 26 days. How many days does it take starting with 4 units?",
-        "options": [
-            "26 days",
-            "13 days",
-            "24 days",
-            "25 days",
-            "Depends on area"
-        ],
-        "ans": 2,
-        "expEn": "Step 1: Starting with 4 units skips 2 doubling step(s).\nStep 2: Time needed is 26 - 2 = 24 days.",
-        "expRu": "Шаг 1: Старт с 4 единиц экономит 2 шаг(а) удвоения.\nШаг 2: Время составит 26 - 2 = 24 дней."
-    },
-    {
-        "id": "prac-logic-037",
-        "title": "Necessary Condition & Contrapositive",
-        "q": "To register successfully for an exam, it is necessary that a student follows the online procedure or arrives two hours early. Which statement is equivalent to this?",
-        "options": [
-            "if a student skips the online procedure or arrives late, registration may still succeed",
-            "if registration fails, the student neither followed the online procedure nor arrived two hours early",
-            "following the online procedure and arriving two hours early is sufficient to register successfully",
-            "if a student does not follow the online procedure and does not arrive two hours early, registration will fail",
-            "if registration fails, the student did not follow the online procedure"
+            "if a student does not use the online procedure or does not arrive two hours before the exam, the registration will not be successful",
+            "if the registration for the exam is not successful, it means that the student has not followed the online procedure and has not arrived two hours before the exam",
+            "it is sufficient to follow the online procedure and to arrive two hours before the exam to register successfully",
+            "if a student does not use the online procedure and does not arrive two hours before the exam, the registration will not be successful",
+            "if the registration for the exam is not successful, it means that the student has not followed the online procedure"
         ],
         "ans": 3,
-        "expEn": "Step 1: Let R = successful registration, P = online procedure, Q = arrive two hours early. The rule says R -> (P OR Q).\nStep 2: By contrapositive, if NOT (P OR Q), then NOT R.\nStep 3: De Morgan's law says NOT (P OR Q) is (NOT P AND NOT Q), so if neither holds, registration will fail.",
-        "expRu": "Шаг 1: Пусть R — успешная регистрация, P — онлайн-процедура, Q — приход за два часа. Условие означает R -> (P ИЛИ Q).\nШаг 2: По закону контрапозиции из НЕ (P ИЛИ Q) следует НЕ R.\nШаг 3: По закону де Моргана НЕ (P ИЛИ Q) равносильно (НЕ P И НЕ Q): если не выполнено ни то, ни другое, регистрация не пройдёт."
+        "expEn": "Step 1: Translate 'To achieve R, it is necessary that O or A' into formal logic: R -> (O OR A).\nStep 2: Take the contrapositive, which is always logically equivalent: NOT(O OR A) -> NOT R.\nStep 3: Apply De Morgan's Law to negate the OR: NOT(O OR A) is equivalent to (NOT O) AND (NOT A).\nStep 4: Therefore: 'if a student does not use the online procedure AND does not arrive two hours before the exam, the registration will not be successful' (Option D).",
+        "expRu": "Шаг 1: Запишем условие символически: «Для успешной регистрации R необходимо O или A» означает R → (O ИЛИ A).\nШаг 2: Возьмём логически равносильную контрапозицию: НЕ(O ИЛИ A) → НЕ R.\nШаг 3: По закону де Моргана отрицание «ИЛИ» превращается в «И»: (НЕ O) И (НЕ A) → НЕ R.\nШаг 4: То есть если студент не прошёл онлайн-процедуру И не пришёл за два часа до экзамена, регистрация не будет успешной (вариант D).",
+        "expIt": "Passaggio 1: «Per R è necessario O oppure A» si scrive R → (O ∨ A).\nPassaggio 2: La contronominale equivalente è ¬(O ∨ A) → ¬R.\nPassaggio 3: Per le leggi di De Morgan, ¬(O ∨ A) equivale a (¬O ∧ ¬A): se lo studente non usa la procedura online E non arriva due ore prima, l'iscrizione non ha successo (opzione D)."
     },
     {
-        "id": "prac-logic-038",
-        "title": "Necessary Condition & Contrapositive (Analog 1)",
-        "q": "To board the night train, it is necessary that a passenger has a valid ticket or an official pass. Which statement is equivalent to this?",
+        "id": "logic-22-orange-solution-chemical-deduction",
+        "title": "Eliminating Contradictory Scenarios (Chemical Solution)",
+        "q": "A chemist is studying an orange-colored solution and realizes that it contains sodium or potassium (or both). She also knows that, if the solution does NOT contain sodium, it must contain iron; and that, if it contains potassium, it contains iodine as well. Which of the proposed scenarios is possible?",
         "options": [
-            "having a ticket or a pass is sufficient to board the train",
-            "if a passenger has neither a valid ticket nor an official pass, they cannot board the train",
-            "if a passenger cannot board, they have neither a ticket nor a pass",
-            "if a passenger has no ticket or has no pass, they cannot board",
-            "if a passenger cannot board, they lack a valid ticket"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Boarding requires (Ticket OR Pass).\nStep 2: Negating (Ticket OR Pass) gives (No Ticket AND No Pass), which implies cannot board.",
-        "expRu": "Шаг 1: Для посадки необходимо выполнение (Билет ИЛИ Пропуск).\nШаг 2: Отрицание (Билет ИЛИ Пропуск) даёт (Нет билета И Нет пропуска), откуда следует невозможность посадки."
-    },
-    {
-        "id": "prac-logic-039",
-        "title": "Necessary Condition & Contrapositive (Analog 2)",
-        "q": "To unlock the archive, it is necessary that an operator enters the numeric PIN or scans a badge. Which statement is equivalent to this?",
-        "options": [
-            "entering the PIN or scanning a badge guarantees the archive unlocks",
-            "if an operator neither enters the PIN nor scans a badge, the archive will not unlock",
-            "if the archive does not unlock, the operator neither entered the PIN nor scanned a badge",
-            "if the archive does not unlock, the operator did not enter the PIN",
-            "scanning a badge alone is always sufficient to unlock the archive"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Unlocking requires (PIN OR Badge).\nStep 2: If neither PIN nor Badge is used, the necessary condition fails, so the archive will not unlock.",
-        "expRu": "Шаг 1: Открытие архива требует (ПИН ИЛИ Бейдж).\nШаг 2: Если не введён ПИН и не приложен бейдж, необходимое условие нарушено — архив не откроется."
-    },
-    {
-        "id": "prac-logic-040",
-        "title": "Contrapositive Rule #1",
-        "q": "To proceed, it is necessary that a candidate submit a form or call the desk. Which statement is equivalent to this?",
-        "options": [
-            "doing submit a form or call the desk is sufficient to proceed",
-            "if a person neither submits a form nor calls the desk, the request will not be approved",
-            "if request will not be approved, the candidate did neither action",
-            "if request will not be approved, the first action was omitted",
-            "doing either action always guarantees request will be approved"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (submit a form or call the desk).\nStep 2: By contrapositive, if neither condition holds, request will not be approved.",
-        "expRu": "Шаг 1: Для перехода необходимо (submit a form or call the desk).\nШаг 2: По контрапозиции при отсутствии обоих условий request will not be approved."
-    },
-    {
-        "id": "prac-logic-041",
-        "title": "Contrapositive Rule #2",
-        "q": "To proceed, it is necessary that a candidate show an ID or use a student card. Which statement is equivalent to this?",
-        "options": [
-            "doing show an ID or use a student card is sufficient to proceed",
-            "if someone neither shows an ID nor uses a student card, entry will not be granted",
-            "if entry will not be granted, the candidate did neither action",
-            "if entry will not be granted, the first action was omitted",
-            "doing either action always guarantees entry will be granted"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (show an ID or use a student card).\nStep 2: By contrapositive, if neither condition holds, entry will not be granted.",
-        "expRu": "Шаг 1: Для перехода необходимо (show an ID or use a student card).\nШаг 2: По контрапозиции при отсутствии обоих условий entry will not be granted."
-    },
-    {
-        "id": "prac-logic-042",
-        "title": "Contrapositive Rule #3",
-        "q": "To proceed, it is necessary that a candidate pay online or pay at the counter. Which statement is equivalent to this?",
-        "options": [
-            "doing pay online or pay at the counter is sufficient to proceed",
-            "if a buyer neither pays online nor pays at the counter, the order will not be confirmed",
-            "if order will not be confirmed, the candidate did neither action",
-            "if order will not be confirmed, the first action was omitted",
-            "doing either action always guarantees order will be confirmed"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (pay online or pay at the counter).\nStep 2: By contrapositive, if neither condition holds, order will not be confirmed.",
-        "expRu": "Шаг 1: Для перехода необходимо (pay online or pay at the counter).\nШаг 2: По контрапозиции при отсутствии обоих условий order will not be confirmed."
-    },
-    {
-        "id": "prac-logic-043",
-        "title": "Contrapositive Rule #4",
-        "q": "To proceed, it is necessary that a candidate bring a calculator or use mental math. Which statement is equivalent to this?",
-        "options": [
-            "doing bring a calculator or use mental math is sufficient to proceed",
-            "if a student neither brings a calculator nor uses mental math, the step cannot be completed",
-            "if the step cannot be completed, the candidate did neither action",
-            "if the step cannot be completed, the first action was omitted",
-            "doing either action always guarantees the step cannot be completed"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (bring a calculator or use mental math).\nStep 2: By contrapositive, if neither condition holds, the step cannot be completed.",
-        "expRu": "Шаг 1: Для перехода необходимо (bring a calculator or use mental math).\nШаг 2: По контрапозиции при отсутствии обоих условий the step cannot be completed."
-    },
-    {
-        "id": "prac-logic-044",
-        "title": "Contrapositive Rule #5",
-        "q": "To proceed, it is necessary that a candidate sign the log or send an email. Which statement is equivalent to this?",
-        "options": [
-            "doing sign the log or send an email is sufficient to proceed",
-            "if a user neither signs the log nor sends an email, access will not be activated",
-            "if access will not be activated, the candidate did neither action",
-            "if access will not be activated, the first action was omitted",
-            "doing either action always guarantees access will be activated"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (sign the log or send an email).\nStep 2: By contrapositive, if neither condition holds, access will not be activated.",
-        "expRu": "Шаг 1: Для перехода необходимо (sign the log or send an email).\nШаг 2: По контрапозиции при отсутствии обоих условий access will not be activated."
-    },
-    {
-        "id": "prac-logic-045",
-        "title": "Contrapositive Rule #6",
-        "q": "To proceed, it is necessary that a candidate wear safety goggles or a face shield. Which statement is equivalent to this?",
-        "options": [
-            "doing wear safety goggles or a face shield is sufficient to proceed",
-            "if a worker neither wears safety goggles nor a face shield, lab work is not permitted",
-            "if lab work is not permitted, the candidate did neither action",
-            "if lab work is not permitted, the first action was omitted",
-            "doing either action always guarantees lab work is permitted"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (wear safety goggles or a face shield).\nStep 2: By contrapositive, if neither condition holds, lab work is not permitted.",
-        "expRu": "Шаг 1: Для перехода необходимо (wear safety goggles or a face shield).\nШаг 2: По контрапозиции при отсутствии обоих условий lab work is not permitted."
-    },
-    {
-        "id": "prac-logic-046",
-        "title": "Contrapositive Rule #7",
-        "q": "To proceed, it is necessary that a candidate book a slot or join standby. Which statement is equivalent to this?",
-        "options": [
-            "doing book a slot or join standby is sufficient to proceed",
-            "if a visitor neither books a slot nor joins standby, admission is not guaranteed",
-            "if admission is not guaranteed, the candidate did neither action",
-            "if admission is not guaranteed, the first action was omitted",
-            "doing either action always guarantees admission is guaranteed"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (book a slot or join standby).\nStep 2: By contrapositive, if neither condition holds, admission is not guaranteed.",
-        "expRu": "Шаг 1: Для перехода необходимо (book a slot or join standby).\nШаг 2: По контрапозиции при отсутствии обоих условий admission is not guaranteed."
-    },
-    {
-        "id": "prac-logic-047",
-        "title": "Contrapositive Rule #8",
-        "q": "To proceed, it is necessary that a candidate upload a receipt or attach a statement. Which statement is equivalent to this?",
-        "options": [
-            "doing upload a receipt or attach a statement is sufficient to proceed",
-            "if a client neither uploads a receipt nor attaches a statement, refund is not processed",
-            "if refund is not processed, the candidate did neither action",
-            "if refund is not processed, the first action was omitted",
-            "doing either action always guarantees refund is processed"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (upload a receipt or attach a statement).\nStep 2: By contrapositive, if neither condition holds, refund is not processed.",
-        "expRu": "Шаг 1: Для перехода необходимо (upload a receipt or attach a statement).\nШаг 2: По контрапозиции при отсутствии обоих условий refund is not processed."
-    },
-    {
-        "id": "prac-logic-048",
-        "title": "Contrapositive Rule #9",
-        "q": "To proceed, it is necessary that a candidate renew by Friday or pay the late fee. Which statement is equivalent to this?",
-        "options": [
-            "doing renew by Friday or pay the late fee is sufficient to proceed",
-            "if a member neither renews by Friday nor pays the late fee, membership is not extended",
-            "if membership is not extended, the candidate did neither action",
-            "if membership is not extended, the first action was omitted",
-            "doing either action always guarantees membership is extended"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Proceeding requires (renew by Friday or pay the late fee).\nStep 2: By contrapositive, if neither condition holds, membership is not extended.",
-        "expRu": "Шаг 1: Для перехода необходимо (renew by Friday or pay the late fee).\nШаг 2: По контрапозиции при отсутствии обоих условий membership is not extended."
-    },
-    {
-        "id": "prac-logic-049",
-        "title": "Chemical Mixture Conditions",
-        "q": "A chemist knows a sample contains either Sodium or Potassium (or both). If it does NOT contain Sodium, it must contain Iron; if it contains Potassium, it must also contain Iodine. Which scenario is possible?",
-        "options": [
-            "The sample contains only Potassium (no Sodium, no Iron, no Iodine)",
-            "The sample contains only Sodium (no Potassium, no Iron, no Iodine)",
-            "The sample contains Potassium and Sodium, but no Iodine",
-            "The sample contains no Sodium and no Iron",
-            "The sample contains only Iodine"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: If the sample contains only Sodium (Na = true, K = false, Fe = false, I = false), Na OR K holds.\nStep 2: 'If not Sodium, then Iron' is not triggered because Sodium is present.\nStep 3: 'If Potassium, then Iodine' is not triggered because Potassium is absent. Thus 'only Sodium' is possible.",
-        "expRu": "Шаг 1: При наличии только натрия (Na — да, K — нет, Fe — нет, I — нет) условие «натрий или калий» выполняется.\nШаг 2: Посылка «если нет натрия» ложна, поэтому железо не обязательно.\nШаг 3: Посылка «если есть калий» тоже ложна, поэтому йод не обязателен. Возможен вариант «только натрий»."
-    },
-    {
-        "id": "prac-logic-050",
-        "title": "Chemical Mixture Conditions (Analog 1)",
-        "q": "A technician knows a mixture uses either Alloy A or Alloy B (or both). If it does not use Alloy A, it must use Zinc; if it uses Alloy B, it must also use Tin. Which scenario is possible?",
-        "options": [
-            "The mixture uses only Alloy A (no Alloy B, no Zinc, no Tin)",
-            "The mixture uses only Alloy B (no Alloy A, no Zinc, no Tin)",
-            "The mixture uses Alloy A and Alloy B, but no Tin",
-            "The mixture uses neither Alloy A nor Zinc",
-            "The mixture uses only Tin"
+            "The solution contains only sodium",
+            "The solution does not contain sodium nor iodine",
+            "The solution contains sodium and potassium, but does not contain iodine",
+            "The solution contains only potassium and iron",
+            "The solution contains only iron and iodine"
         ],
         "ans": 0,
-        "expEn": "Step 1: Using only Alloy A satisfies 'Alloy A or Alloy B'.\nStep 2: Neither conditional antecedent ('no Alloy A' or 'uses Alloy B') is violated.\nStep 3: Thus 'only Alloy A' is possible.",
-        "expRu": "Шаг 1: Вариант «только сплав A» удовлетворяет условию «сплав A или сплав B».\nШаг 2: Остальные импликации не нарушаются.\nШаг 3: Возможен вариант «только сплав A»."
+        "expEn": "Step 1: List the three rules:\n(1) Sodium OR Potassium (at least one).\n(2) No Sodium -> Iron.\n(3) Potassium -> Iodine.\nStep 2: Test every scenario:\n• A (only sodium): satisfies (1) since Sodium is present; (2) and (3) are vacuously satisfied -> POSSIBLE!\n• B (no sodium, no iodine): by (1) must have Potassium, then by (3) must have Iodine -> contradiction.\n• C (sodium & potassium, no iodine): violates (3).\n• D (only potassium & iron): has Potassium without Iodine -> violates (3).\n• E (only iron & iodine): violates (1) (neither Sodium nor Potassium).\nStep 3: Only Option A is possible.",
+        "expRu": "Шаг 1: Запишем три правила:\n(1) Есть Натрий ИЛИ Калий (хотя бы один).\n(2) Нет Натрия → есть Железо.\n(3) Есть Калий → есть Йод.\nШаг 2: Проверим каждый вариант:\n• A (только натрий): правило (1) выполнено, а (2) и (3) не нарушены — ВОЗМОЖНО!\n• B (нет натрия и нет йода): по (1) обязан быть калий, тогда по (3) обязан быть йод — противоречие.\n• C и D: есть калий, но нет йода — нарушают (3).\n• E: нет ни натрия, ни калия — нарушает (1).\nШаг 3: Единственный возможный сценарий — A.",
+        "expIt": "Passaggio 1: Le tre regole sono: (1) Sodio ∨ Potassio; (2) ¬Sodio → Ferro; (3) Potassio → Iodio.\nPassaggio 2: Verifichiamo le opzioni:\n• A (solo sodio): soddisfa tutte e tre le regole -> POSSIBILE.\n• B forza Potassio e quindi Iodio (contraddizione); C e D violano la (3); E viola la (1).\nPassaggio 3: Solo l'opzione A è possibile."
     },
     {
-        "id": "prac-logic-051",
-        "title": "Chemical Mixture Conditions (Analog 2)",
-        "q": "A lab kit includes either Reagent X or Reagent Y (or both). Without Reagent X, it must include Copper; with Reagent Y, it must include Silver. Which scenario is possible?",
+        "id": "logic-23-two-arms-scale-spheres",
+        "title": "Balancing a Two-Arm Scale via Algebraic Substitution",
+        "q": "We want to balance a two-arms scale by using some spheres with the same size but different weight depending on their color (white, red, or green). The first attempt indicates that 2 white spheres together with 1 red sphere balance 2 red spheres and 1 green sphere exactly. Now we put 1 white sphere, 1 red and 1 green on the left plate of the scale, and 2 white spheres on the right one. Which of the listed actions allows us to balance the scale?",
         "options": [
-            "The kit includes Reagent Y without Silver",
-            "The kit includes only Reagent X (no Reagent Y, no Copper, no Silver)",
-            "The kit includes neither Reagent X nor Copper",
-            "The kit includes only Silver",
-            "The kit includes Reagent X and Reagent Y, but no Silver"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: Only Reagent X satisfies 'Reagent X or Reagent Y'.\nStep 2: Since Reagent X is present, Copper is not required; since Reagent Y is absent, Silver is not required.\nStep 3: 'Only Reagent X' is possible.",
-        "expRu": "Шаг 1: «Только реагент X» подходит под условие «X или Y».\nШаг 2: Раз реагент X есть, медь не обязательна; раз реагента Y нет, серебро не обязательно.\nШаг 3: Возможен вариант «только реагент X»."
-    },
-    {
-        "id": "prac-logic-052",
-        "title": "Conditional Scenario #1",
-        "q": "A setup uses Module 1 or Module 2 (or both). If Module 1 is absent, Tracer is required; if Module 2 is present, Logger is required. Which scenario is possible?",
-        "options": [
-            "only Module 1 (no Module 2, no Tracer, no Logger)",
-            "it uses Module 2 without Logger",
-            "it has neither Module 1 nor Tracer",
-            "it has only Logger",
-            "it uses Module 1 and Module 2 without Logger"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Module 1 (no Module 2, no Tracer, no Logger) satisfies 'Module 1 or Module 2' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Module 1 (no Module 2, no Tracer, no Logger)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-053",
-        "title": "Conditional Scenario #2",
-        "q": "A setup uses Sensor A or Sensor B (or both). If Sensor A is absent, Filter is required; if Sensor B is present, Relay is required. Which scenario is possible?",
-        "options": [
-            "only Sensor A (no Sensor B, no Filter, no Relay)",
-            "it uses Sensor B without Relay",
-            "it has neither Sensor A nor Filter",
-            "it has only Relay",
-            "it uses Sensor A and Sensor B without Relay"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Sensor A (no Sensor B, no Filter, no Relay) satisfies 'Sensor A or Sensor B' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Sensor A (no Sensor B, no Filter, no Relay)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-054",
-        "title": "Conditional Scenario #3",
-        "q": "A setup uses Route Alpha or Route Beta (or both). If Route Alpha is absent, Toll is required; if Route Beta is present, Escort is required. Which scenario is possible?",
-        "options": [
-            "only Route Alpha (no Route Beta, no Toll, no Escort)",
-            "it uses Route Beta without Escort",
-            "it has neither Route Alpha nor Toll",
-            "it has only Escort",
-            "it uses Route Alpha and Route Beta without Escort"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Route Alpha (no Route Beta, no Toll, no Escort) satisfies 'Route Alpha or Route Beta' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Route Alpha (no Route Beta, no Toll, no Escort)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-055",
-        "title": "Conditional Scenario #4",
-        "q": "A setup uses Herb P or Herb Q (or both). If Herb P is absent, Root is required; if Herb Q is present, Bark is required. Which scenario is possible?",
-        "options": [
-            "only Herb P (no Herb Q, no Root, no Bark)",
-            "it uses Herb Q without Bark",
-            "it has neither Herb P nor Root",
-            "it has only Bark",
-            "it uses Herb P and Herb Q without Bark"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Herb P (no Herb Q, no Root, no Bark) satisfies 'Herb P or Herb Q' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Herb P (no Herb Q, no Root, no Bark)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-056",
-        "title": "Conditional Scenario #5",
-        "q": "A setup uses Mode Fast or Mode Safe (or both). If Mode Fast is absent, Cache is required; if Mode Safe is present, Log is required. Which scenario is possible?",
-        "options": [
-            "only Mode Fast (no Mode Safe, no Cache, no Log)",
-            "it uses Mode Safe without Log",
-            "it has neither Mode Fast nor Cache",
-            "it has only Log",
-            "it uses Mode Fast and Mode Safe without Log"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Mode Fast (no Mode Safe, no Cache, no Log) satisfies 'Mode Fast or Mode Safe' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Mode Fast (no Mode Safe, no Cache, no Log)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-057",
-        "title": "Conditional Scenario #6",
-        "q": "A setup uses Layer 1 or Layer 2 (or both). If Layer 1 is absent, Mask is required; if Layer 2 is present, Guard is required. Which scenario is possible?",
-        "options": [
-            "only Layer 1 (no Layer 2, no Mask, no Guard)",
-            "it uses Layer 2 without Guard",
-            "it has neither Layer 1 nor Mask",
-            "it has only Guard",
-            "it uses Layer 1 and Layer 2 without Guard"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Layer 1 (no Layer 2, no Mask, no Guard) satisfies 'Layer 1 or Layer 2' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Layer 1 (no Layer 2, no Mask, no Guard)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-058",
-        "title": "Conditional Scenario #7",
-        "q": "A setup uses Fuel H or Fuel L (or both). If Fuel H is absent, Valve is required; if Fuel L is present, Pump is required. Which scenario is possible?",
-        "options": [
-            "only Fuel H (no Fuel L, no Valve, no Pump)",
-            "it uses Fuel L without Pump",
-            "it has neither Fuel H nor Valve",
-            "it has only Pump",
-            "it uses Fuel H and Fuel L without Pump"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Fuel H (no Fuel L, no Valve, no Pump) satisfies 'Fuel H or Fuel L' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Fuel H (no Fuel L, no Valve, no Pump)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-059",
-        "title": "Conditional Scenario #8",
-        "q": "A setup uses Node Left or Node Right (or both). If Node Left is absent, Bridge is required; if Node Right is present, Mirror is required. Which scenario is possible?",
-        "options": [
-            "only Node Left (no Node Right, no Bridge, no Mirror)",
-            "it uses Node Right without Mirror",
-            "it has neither Node Left nor Bridge",
-            "it has only Mirror",
-            "it uses Node Left and Node Right without Mirror"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Node Left (no Node Right, no Bridge, no Mirror) satisfies 'Node Left or Node Right' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Node Left (no Node Right, no Bridge, no Mirror)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-060",
-        "title": "Conditional Scenario #9",
-        "q": "A setup uses Key Alpha or Key Beta (or both). If Key Alpha is absent, Token is required; if Key Beta is present, Audit is required. Which scenario is possible?",
-        "options": [
-            "only Key Alpha (no Key Beta, no Token, no Audit)",
-            "it uses Key Beta without Audit",
-            "it has neither Key Alpha nor Token",
-            "it has only Audit",
-            "it uses Key Alpha and Key Beta without Audit"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: only Key Alpha (no Key Beta, no Token, no Audit) satisfies 'Key Alpha or Key Beta' and violates neither implication.\nStep 2: All other choices contradict at least one given rule.",
-        "expRu": "Шаг 1: Вариант «only Key Alpha (no Key Beta, no Token, no Audit)» соблюдает оба условия и не нарушает импликаций.\nШаг 2: Остальные варианты противоречат правилам."
-    },
-    {
-        "id": "prac-logic-061",
-        "title": "Tiered Tariff & Usage Calculation",
-        "q": "A ride-share service charges a base fare of 4 € plus 1.50 € per km for the first 6 km, and 2.50 € per km for each km beyond 6 km. What is the total fare for a 10 km trip?",
-        "options": [
-            "23 €",
-            "22 €",
-            "25 €",
-            "19 €",
-            "24 €"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fare = 4 €.\nStep 2: First 6 km cost 6 × 1.50 € = 9 €; remaining 4 km cost 4 × 2.50 € = 10 €.\nStep 3: Total = 4 + 9 + 10 = 23 €.",
-        "expRu": "Шаг 1: Базовая посадка — 4 €.\nШаг 2: Первые 6 км стоят 6 · 1,50 = 9 €, следующие 4 км стоят 4 · 2,50 = 10 €.\nШаг 3: Итого 4 + 9 + 10 = 23 €."
-    },
-    {
-        "id": "prac-logic-062",
-        "title": "Tiered Tariff & Usage Calculation (Analog 1)",
-        "q": "A courier charges a 5 € pickup fee plus 2 € per kg for the first 4 kg, and 3 € per kg for each kg above 4 kg. What is the cost for a 7 kg parcel?",
-        "options": [
-            "22 €",
-            "20 €",
-            "24 €",
-            "18 €",
-            "21 €"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Pickup = 5 €.\nStep 2: First 4 kg = 4 × 2 € = 8 €; remaining 3 kg = 3 × 3 € = 9 €.\nStep 3: Total = 5 + 8 + 9 = 22 €.",
-        "expRu": "Шаг 1: Забор посылки — 5 €.\nШаг 2: Первые 4 кг стоят 4 · 2 = 8 €, оставшиеся 3 кг — 3 · 3 = 9 €.\nШаг 3: Итого 5 + 8 + 9 = 22 €."
-    },
-    {
-        "id": "prac-logic-063",
-        "title": "Tiered Tariff & Usage Calculation (Analog 2)",
-        "q": "A parking garage charges 3 € for the first 2 hours and 4 € for each additional hour (or part thereof). How much does parking for 5 hours cost?",
-        "options": [
-            "15 €",
-            "12 €",
-            "19 €",
-            "14 €",
-            "16 €"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: First 2 hours = 3 €.\nStep 2: Remaining 3 hours at 4 € per hour = 12 €.\nStep 3: Total = 3 + 12 = 15 €.",
-        "expRu": "Шаг 1: Первые 2 часа стоят 3 €.\nШаг 2: Оставшиеся 3 часа по 4 € дают 12 €.\nШаг 3: Итого 3 + 12 = 15 €."
-    },
-    {
-        "id": "prac-logic-064",
-        "title": "Tiered Rate Rule #1",
-        "q": "A service charges a 2 € base fee, 2 € per unit for the first 6 units, and 4 € per unit above 6 units. What is the cost for 10 units?",
-        "options": [
-            "30",
-            "28",
-            "33",
-            "26",
-            "35"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 2 €.\nStep 2: First 6 units cost 6 × 2 = 12 €; remaining 4 units cost 4 × 4 = 16 €.\nStep 3: Total = 30 €.",
-        "expRu": "Шаг 1: Базовый сбор — 2 €.\nШаг 2: Первые 6 ед. стоят 12 €, следующие 4 ед. — 16 €.\nШаг 3: Итого 30 €."
-    },
-    {
-        "id": "prac-logic-065",
-        "title": "Tiered Rate Rule #2",
-        "q": "A service charges a 3 € base fee, 2 € per unit for the first 5 units, and 5 € per unit above 5 units. What is the cost for 8 units?",
-        "options": [
-            "28",
-            "26",
-            "31",
-            "24",
-            "33"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 3 €.\nStep 2: First 5 units cost 5 × 2 = 10 €; remaining 3 units cost 3 × 5 = 15 €.\nStep 3: Total = 28 €.",
-        "expRu": "Шаг 1: Базовый сбор — 3 €.\nШаг 2: Первые 5 ед. стоят 10 €, следующие 3 ед. — 15 €.\nШаг 3: Итого 28 €."
-    },
-    {
-        "id": "prac-logic-066",
-        "title": "Tiered Rate Rule #3",
-        "q": "A service charges a 4 € base fee, 2 € per unit for the first 4 units, and 3 € per unit above 4 units. What is the cost for 9 units?",
-        "options": [
-            "27",
-            "25",
-            "30",
-            "23",
-            "32"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 4 €.\nStep 2: First 4 units cost 4 × 2 = 8 €; remaining 5 units cost 5 × 3 = 15 €.\nStep 3: Total = 27 €.",
-        "expRu": "Шаг 1: Базовый сбор — 4 €.\nШаг 2: Первые 4 ед. стоят 8 €, следующие 5 ед. — 15 €.\nШаг 3: Итого 27 €."
-    },
-    {
-        "id": "prac-logic-067",
-        "title": "Tiered Rate Rule #4",
-        "q": "A service charges a 2 € base fee, 2 € per unit for the first 7 units, and 4 € per unit above 7 units. What is the cost for 11 units?",
-        "options": [
-            "32",
-            "30",
-            "35",
-            "28",
-            "37"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 2 €.\nStep 2: First 7 units cost 7 × 2 = 14 €; remaining 4 units cost 4 × 4 = 16 €.\nStep 3: Total = 32 €.",
-        "expRu": "Шаг 1: Базовый сбор — 2 €.\nШаг 2: Первые 7 ед. стоят 14 €, следующие 4 ед. — 16 €.\nШаг 3: Итого 32 €."
-    },
-    {
-        "id": "prac-logic-068",
-        "title": "Tiered Rate Rule #5",
-        "q": "A service charges a 6 € base fee, 2 € per unit for the first 5 units, and 4 € per unit above 5 units. What is the cost for 9 units?",
-        "options": [
-            "32",
-            "30",
-            "35",
-            "28",
-            "37"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 6 €.\nStep 2: First 5 units cost 5 × 2 = 10 €; remaining 4 units cost 4 × 4 = 16 €.\nStep 3: Total = 32 €.",
-        "expRu": "Шаг 1: Базовый сбор — 6 €.\nШаг 2: Первые 5 ед. стоят 10 €, следующие 4 ед. — 16 €.\nШаг 3: Итого 32 €."
-    },
-    {
-        "id": "prac-logic-069",
-        "title": "Tiered Rate Rule #6",
-        "q": "A service charges a 5 € base fee, 2 € per unit for the first 6 units, and 3 € per unit above 6 units. What is the cost for 10 units?",
-        "options": [
-            "29",
-            "27",
-            "32",
-            "25",
-            "34"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 5 €.\nStep 2: First 6 units cost 6 × 2 = 12 €; remaining 4 units cost 4 × 3 = 12 €.\nStep 3: Total = 29 €.",
-        "expRu": "Шаг 1: Базовый сбор — 5 €.\nШаг 2: Первые 6 ед. стоят 12 €, следующие 4 ед. — 12 €.\nШаг 3: Итого 29 €."
-    },
-    {
-        "id": "prac-logic-070",
-        "title": "Tiered Rate Rule #7",
-        "q": "A service charges a 3 € base fee, 2 € per unit for the first 4 units, and 6 € per unit above 4 units. What is the cost for 8 units?",
-        "options": [
-            "35",
-            "33",
-            "38",
-            "31",
-            "40"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 3 €.\nStep 2: First 4 units cost 4 × 2 = 8 €; remaining 4 units cost 4 × 6 = 24 €.\nStep 3: Total = 35 €.",
-        "expRu": "Шаг 1: Базовый сбор — 3 €.\nШаг 2: Первые 4 ед. стоят 8 €, следующие 4 ед. — 24 €.\nШаг 3: Итого 35 €."
-    },
-    {
-        "id": "prac-logic-071",
-        "title": "Tiered Rate Rule #8",
-        "q": "A service charges a 4 € base fee, 2 € per unit for the first 5 units, and 5 € per unit above 5 units. What is the cost for 10 units?",
-        "options": [
-            "39",
-            "37",
-            "42",
-            "35",
-            "44"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 4 €.\nStep 2: First 5 units cost 5 × 2 = 10 €; remaining 5 units cost 5 × 5 = 25 €.\nStep 3: Total = 39 €.",
-        "expRu": "Шаг 1: Базовый сбор — 4 €.\nШаг 2: Первые 5 ед. стоят 10 €, следующие 5 ед. — 25 €.\nШаг 3: Итого 39 €."
-    },
-    {
-        "id": "prac-logic-072",
-        "title": "Tiered Rate Rule #9",
-        "q": "A service charges a 3 € base fee, 2 € per unit for the first 6 units, and 4 € per unit above 6 units. What is the cost for 9 units?",
-        "options": [
-            "27",
-            "25",
-            "30",
-            "23",
-            "32"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Base fee = 3 €.\nStep 2: First 6 units cost 6 × 2 = 12 €; remaining 3 units cost 3 × 4 = 12 €.\nStep 3: Total = 27 €.",
-        "expRu": "Шаг 1: Базовый сбор — 3 €.\nШаг 2: Первые 6 ед. стоят 12 €, следующие 3 ед. — 12 €.\nШаг 3: Итого 27 €."
-    },
-    {
-        "id": "prac-logic-073",
-        "title": "Balance Scale Weight Logic",
-        "q": "Spheres of the same size weigh differently depending on color (white, red, or green). Two white spheres and one red sphere balance two red spheres and one green sphere. Now we place one white, one red, and one green sphere on the left pan, and two white spheres on the right pan. Which action balances the scale?",
-        "options": [
-            "Adding one red sphere on the left pan",
+            "Adding one red sphere on the left plate",
             "The scale is already balanced",
-            "Adding one white sphere on the left pan",
-            "Adding one green sphere on the right pan",
-            "Adding one white sphere on the right pan"
+            "Adding one white sphere on the left plate",
+            "Adding one green sphere on the right plate",
+            "Adding one white sphere on the right plate"
         ],
         "ans": 4,
-        "expEn": "Step 1: From 2W + R = 2R + G, subtract R from both sides to get 2W = R + G.\nStep 2: Left pan has W + R + G = W + 2W; right pan has 2W.\nStep 3: Adding one white sphere (W) to the right pan makes both sides equal to 2W + W.",
-        "expRu": "Шаг 1: Из равенства 2W + R = 2R + G получаем 2W = R + G.\nШаг 2: На левой чаше W + R + G = W + 2W, на правой — 2W.\nШаг 3: Добавив один белый шар (W) на правую чашу, уравняем обе стороны."
+        "expEn": "Step 1: Translate the first balanced scale into an equation (W = white, R = red, G = green):\n2W + R = 2R + G.\nStep 2: Subtract R from both sides to get the key equivalence: 2W = R + G.\nStep 3: Evaluate the second setup:\n• Left plate: W + R + G = W + (2W) = 3W.\n• Right plate: 2W.\nStep 4: To balance 3W on the left with 2W on the right, we must add 1 white sphere to the right plate (Option E).",
+        "expRu": "Шаг 1: Запишем первое равновесие в виде уравнения (W — белый, R — красный, G — зелёный):\n2W + R = 2R + G.\nШаг 2: Уберём по одному красному шарику с обеих чаш: 2W = R + G.\nШаг 3: Посчитаем вес на втором взвешивании:\n• Слева: W + (R + G) = W + 2W = 3W.\n• Справа: 2W.\nШаг 4: Для равновесия нужно добавить 1 белый шарик на правую чашу (вариант E).",
+        "expIt": "Passaggio 1: Dal primo equilibrio: 2W + R = 2R + G -> 2W = R + G.\nPassaggio 2: Nel secondo caso, sul piatto sinistro abbiamo W + (R + G) = W + 2W = 3W, mentre sul destro 2W.\nPassaggio 3: Per bilanciare la bilancia occorre aggiungere una sfera bianca sul piatto destro (opzione E)."
     },
     {
-        "id": "prac-logic-074",
-        "title": "Balance Scale Weight Logic (Analog 1)",
-        "q": "Three blue blocks and one yellow block balance one blue block and two yellow blocks. If the left pan holds one blue block and two yellow blocks, and the right pan holds four blue blocks, which action balances the scale?",
-        "options": [
-            "Adding one yellow block on the right pan",
-            "Adding one blue block on the right pan",
-            "The scale is already balanced",
-            "Adding one blue block on the left pan",
-            "Adding one yellow block on the left pan"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: 3B + Y = B + 2Y implies Y = 2B.\nStep 2: Left pan = B + 2(2B) = 5B; right pan = 4B.\nStep 3: Adding one blue block (B) to the right pan brings it to 5B.",
-        "expRu": "Шаг 1: Из 3B + Y = B + 2Y получаем Y = 2B.\nШаг 2: Слева B + 2·(2B) = 5B, справа 4B.\nШаг 3: Добавив один синий шар (B) справа, получаем 5B с обеих сторон."
-    },
-    {
-        "id": "prac-logic-075",
-        "title": "Balance Scale Weight Logic (Analog 2)",
-        "q": "Two gray weights and two black weights balance one gray weight and three black weights. If the left pan holds two gray weights and one black weight, and the right pan holds two black weights, which action balances the scale?",
-        "options": [
-            "Adding one gray weight on the right pan",
-            "Adding one black weight on the right pan",
-            "The scale is already balanced",
-            "Adding one gray weight on the left pan",
-            "Adding one black weight on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 2Gr + 2Bk = Gr + 3Bk => Gr = Bk.\nStep 2: Left pan has 2Gr + Bk = 3Gr; right pan has 2Bk = 2Gr.\nStep 3: Adding one gray weight (Gr) to the right pan makes it 3Gr.",
-        "expRu": "Шаг 1: Из 2Gr + 2Bk = Gr + 3Bk следует Gr = Bk.\nШаг 2: Слева 2Gr + Bk = 3Gr, справа 2Bk = 2Gr.\nШаг 3: Добавив один серый груз (Gr) справа, получаем 3Gr."
-    },
-    {
-        "id": "prac-logic-076",
-        "title": "Scale Equilibrium #1",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one blue block on the right pan restores balance. Which action does this?",
-        "options": [
-            "Adding one blue block on the right pan",
-            "The scale is already balanced",
-            "Adding one yellow block on the right pan",
-            "Adding one blue block on the left pan",
-            "Adding one yellow block on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one blue block on the right pan.\nStep 2: Adding one blue block on the right pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one blue block on the right pan).\nШаг 2: Верное действие — Adding one blue block on the right pan."
-    },
-    {
-        "id": "prac-logic-077",
-        "title": "Scale Equilibrium #2",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one red weight on the left pan restores balance. Which action does this?",
-        "options": [
-            "Adding one red weight on the left pan",
-            "The scale is already balanced",
-            "Adding one green weight on the left pan",
-            "Adding one red weight on the right pan",
-            "Adding one green weight on the right pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one red weight on the left pan.\nStep 2: Adding one red weight on the left pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one red weight on the left pan).\nШаг 2: Верное действие — Adding one red weight on the left pan."
-    },
-    {
-        "id": "prac-logic-078",
-        "title": "Scale Equilibrium #3",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one green sphere on the right pan restores balance. Which action does this?",
-        "options": [
-            "Adding one green sphere on the right pan",
-            "The scale is already balanced",
-            "Adding one red sphere on the right pan",
-            "Adding one green sphere on the left pan",
-            "Adding one red sphere on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one green sphere on the right pan.\nStep 2: Adding one green sphere on the right pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one green sphere on the right pan).\nШаг 2: Верное действие — Adding one green sphere on the right pan."
-    },
-    {
-        "id": "prac-logic-079",
-        "title": "Scale Equilibrium #4",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one white cube on the left pan restores balance. Which action does this?",
-        "options": [
-            "Adding one white cube on the left pan",
-            "The scale is already balanced",
-            "Adding one black cube on the left pan",
-            "Adding one white cube on the right pan",
-            "Adding one black cube on the right pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one white cube on the left pan.\nStep 2: Adding one white cube on the left pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one white cube on the left pan).\nШаг 2: Верное действие — Adding one white cube on the left pan."
-    },
-    {
-        "id": "prac-logic-080",
-        "title": "Scale Equilibrium #5",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one blue sphere on the right pan restores balance. Which action does this?",
-        "options": [
-            "Adding one blue sphere on the right pan",
-            "The scale is already balanced",
-            "Adding one gold sphere on the right pan",
-            "Adding one blue sphere on the left pan",
-            "Adding one gold sphere on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one blue sphere on the right pan.\nStep 2: Adding one blue sphere on the right pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one blue sphere on the right pan).\nШаг 2: Верное действие — Adding one blue sphere on the right pan."
-    },
-    {
-        "id": "prac-logic-081",
-        "title": "Scale Equilibrium #6",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one red block on the right pan restores balance. Which action does this?",
-        "options": [
-            "Adding one red block on the right pan",
-            "The scale is already balanced",
-            "Adding one blue block on the right pan",
-            "Adding one red block on the left pan",
-            "Adding one blue block on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one red block on the right pan.\nStep 2: Adding one red block on the right pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one red block on the right pan).\nШаг 2: Верное действие — Adding one red block on the right pan."
-    },
-    {
-        "id": "prac-logic-082",
-        "title": "Scale Equilibrium #7",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one green weight on the left pan restores balance. Which action does this?",
-        "options": [
-            "Adding one green weight on the left pan",
-            "The scale is already balanced",
-            "Adding one white weight on the left pan",
-            "Adding one green weight on the right pan",
-            "Adding one white weight on the right pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one green weight on the left pan.\nStep 2: Adding one green weight on the left pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one green weight on the left pan).\nШаг 2: Верное действие — Adding one green weight on the left pan."
-    },
-    {
-        "id": "prac-logic-083",
-        "title": "Scale Equilibrium #8",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one black stone on the right pan restores balance. Which action does this?",
-        "options": [
-            "Adding one black stone on the right pan",
-            "The scale is already balanced",
-            "Adding one white stone on the right pan",
-            "Adding one black stone on the left pan",
-            "Adding one white stone on the left pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one black stone on the right pan.\nStep 2: Adding one black stone on the right pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one black stone on the right pan).\nШаг 2: Верное действие — Adding one black stone on the right pan."
-    },
-    {
-        "id": "prac-logic-084",
-        "title": "Scale Equilibrium #9",
-        "q": "In a balance system where two unit weights equal one heavy weight, the current load is 1 unit lighter on one side than the other. Adding one gold bar on the left pan restores balance. Which action does this?",
-        "options": [
-            "Adding one gold bar on the left pan",
-            "The scale is already balanced",
-            "Adding one silver bar on the left pan",
-            "Adding one gold bar on the right pan",
-            "Adding one silver bar on the right pan"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One side is short by the exact weight of one gold bar on the left pan.\nStep 2: Adding one gold bar on the left pan makes both pans equal.",
-        "expRu": "Шаг 1: Одной чаше не хватает ровно массы, указанной в условии (one gold bar on the left pan).\nШаг 2: Верное действие — Adding one gold bar on the left pan."
-    },
-    {
-        "id": "prac-logic-085",
-        "title": "Nutrition Table & %NRV Scaling",
-        "q": "A nutrition table lists 100 g of biscuits as containing 19 g fat, 66 g carbs, 2.4 g fiber, 2.27 mg iron (18% NRV), and 136 mg phosphorus (20% NRV), with 5.6 g carbs and 0.6 g protein in 1 biscuit (8.5 g). What percentage of the NRV of iron does one biscuit contain?",
+        "id": "logic-24-biscuit-iron-nrv-percentage",
+        "title": "Scaling Nutritional Reference Values (NRV) per Unit",
+        "q": "The table shows the nutritional values printed on a packet of biscuits (some data is missing). The last column indicates the percentage of the Nutritional Reference Values (NRV) of each nutrient for 100 g of product (i.e. the percentage of the suggested daily intake for that nutrient in 100 g of product).<div class=\"q-table-wrap overflow-x-auto my-3 rounded-xl border border-gray-200 dark:border-zinc-700\"><table class=\"q-data-table w-full border-collapse text-xs\"><thead class=\"q-table-head\"><tr><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-left\">Nutritional values for:</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">100 g</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">1 biscuit (8.5 g)</th><th class=\"px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-right\">%NRV (100 g)</th></tr></thead><tbody><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Fats</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">19 g</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Carbohydrates</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">66 g</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">5.6 g</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Fibres</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">2.4 g</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Proteins</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">0.6 g</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Iron</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">2.27 mg</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">18%</td></tr><tr><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-left\">Phosphorus</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">136 mg</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">&nbsp;</td><td class=\"px-3 py-2 border-t border-gray-200 dark:border-zinc-700/80 text-right\">20%</td></tr></tbody></table></div>What percentage of the NRV of iron does one biscuit contain?",
         "options": [
             "Between 15% and 18%",
             "18%",
@@ -1273,178 +379,14 @@ window.DB_LOGIC = [
             "Approximately 2.0%"
         ],
         "ans": 3,
-        "expEn": "Step 1: One biscuit weighs 8.5 g, which is 8.5 / 100 = 0.085 of 100 g.\nStep 2: Since 100 g provides 18% of the iron NRV, one biscuit provides 18% × 0.085 = 1.53%.\nStep 3: Rounded to one decimal place, this is approximately 1.5%.",
-        "expRu": "Шаг 1: Одно печенье весит 8,5 г, что составляет 8,5 / 100 = 0,085 от 100 г.\nШаг 2: Поскольку в 100 г содержится 18% суточной нормы железа, в одном печенье 18% · 0,085 = 1,53%.\nШаг 3: Это примерно 1,5%."
+        "expEn": "Step 1: The %NRV scales directly in proportion to the mass of the biscuit.\nStep 2: 100 g provides 18% of the daily NRV of iron. One biscuit weighs 8.5 g, which is 8.5 / 100 = 0.085 of a 100 g serving.\nStep 3: Multiply: 18% × 0.085 = 1.53%, which is approximately 1.5% (Option D).",
+        "expRu": "Шаг 1: Процент от суточной нормы (%NRV) прямо пропорционален массе продукта.\nШаг 2: В 100 г печенья содержится 18% суточной нормы железа, а одно печенье весит 8,5 г (то есть 8,5 / 100 = 0,085 от 100 г).\nШаг 3: Умножаем: 18% × 0,085 = 1,53% ≈ 1,5% (вариант D).",
+        "expIt": "Passaggio 1: La percentuale del VNR è direttamente proporzionale alla massa.\nPassaggio 2: 100 g forniscono il 18% del VNR di ferro, quindi 1 biscotto da 8,5 g fornisce 18% × (8,5 / 100) = 1,53%, cioè circa 1,5% (opzione D)."
     },
     {
-        "id": "prac-logic-086",
-        "title": "Nutrition Table & %NRV Scaling (Analog 1)",
-        "q": "In a cereal label, 100 g provides 20% of the daily NRV for magnesium, while one serving bar weighs 25 g. What percentage of the NRV for magnesium does one bar contain?",
-        "options": [
-            "5%",
-            "20%",
-            "0.8%",
-            "10%",
-            "2.5%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: One bar is 25 / 100 = 0.25 of 100 g.\nStep 2: 20% × 0.25 = 5% of the NRV.",
-        "expRu": "Шаг 1: Батончик весит 25 г — это 0,25 от 100 г.\nШаг 2: 20% · 0,25 = 5% нормы."
-    },
-    {
-        "id": "prac-logic-087",
-        "title": "Nutrition Table & %NRV Scaling (Analog 2)",
-        "q": "A drink carton states that 100 ml provides 12% of the NRV for vitamin C. How much of the vitamin C NRV is in a 50 ml tasting cup?",
-        "options": [
-            "6%",
-            "12%",
-            "24%",
-            "2.4%",
-            "1.2%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: 50 ml is half (0.5) of 100 ml.\nStep 2: 12% × 0.5 = 6% of the NRV.",
-        "expRu": "Шаг 1: 50 мл составляют половину (0,5) от 100 мл.\nШаг 2: 12% · 0,5 = 6% суточной нормы."
-    },
-    {
-        "id": "prac-logic-088",
-        "title": "Data Table Proportion #1",
-        "q": "A reference table shows that 100 g of a product supplies 20% of a nutrient's NRV. What share of the NRV is in a 10 g portion?",
-        "options": [
-            "2%",
-            "20%",
-            "0.5%",
-            "10%",
-            "4%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 10 / 100 = 0.1.\nStep 2: 20% × 0.1 = 2%.",
-        "expRu": "Шаг 1: Доля порции равна 10 / 100 = 0.1.\nШаг 2: Умножаем 20% на эту долю и получаем 2%."
-    },
-    {
-        "id": "prac-logic-089",
-        "title": "Data Table Proportion #2",
-        "q": "A reference table shows that 100 g of a product supplies 16% of a nutrient's NRV. What share of the NRV is in a 50 g portion?",
-        "options": [
-            "8%",
-            "16%",
-            "3.2%",
-            "4%",
-            "12%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 50 / 100 = 0.5.\nStep 2: 16% × 0.5 = 8%.",
-        "expRu": "Шаг 1: Доля порции равна 50 / 100 = 0.5.\nШаг 2: Умножаем 16% на эту долю и получаем 8%."
-    },
-    {
-        "id": "prac-logic-090",
-        "title": "Data Table Proportion #3",
-        "q": "A reference table shows that 100 g of a product supplies 12% of a nutrient's NRV. What share of the NRV is in a 25 g portion?",
-        "options": [
-            "3%",
-            "12%",
-            "4.8%",
-            "6%",
-            "1.5%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 25 / 100 = 0.25.\nStep 2: 12% × 0.25 = 3%.",
-        "expRu": "Шаг 1: Доля порции равна 25 / 100 = 0.25.\nШаг 2: Умножаем 12% на эту долю и получаем 3%."
-    },
-    {
-        "id": "prac-logic-091",
-        "title": "Data Table Proportion #4",
-        "q": "A reference table shows that 100 g of a product supplies 30% of a nutrient's NRV. What share of the NRV is in a 20 g portion?",
-        "options": [
-            "6%",
-            "30%",
-            "1.5%",
-            "10%",
-            "3%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 20 / 100 = 0.2.\nStep 2: 30% × 0.2 = 6%.",
-        "expRu": "Шаг 1: Доля порции равна 20 / 100 = 0.2.\nШаг 2: Умножаем 30% на эту долю и получаем 6%."
-    },
-    {
-        "id": "prac-logic-092",
-        "title": "Data Table Proportion #5",
-        "q": "A reference table shows that 100 g of a product supplies 40% of a nutrient's NRV. What share of the NRV is in a 10 g portion?",
-        "options": [
-            "4%",
-            "40%",
-            "0.25%",
-            "8%",
-            "10%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 10 / 100 = 0.1.\nStep 2: 40% × 0.1 = 4%.",
-        "expRu": "Шаг 1: Доля порции равна 10 / 100 = 0.1.\nШаг 2: Умножаем 40% на эту долю и получаем 4%."
-    },
-    {
-        "id": "prac-logic-093",
-        "title": "Data Table Proportion #6",
-        "q": "A reference table shows that 100 g of a product supplies 14% of a nutrient's NRV. What share of the NRV is in a 50 g portion?",
-        "options": [
-            "7%",
-            "14%",
-            "2.8%",
-            "3.5%",
-            "10.5%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 50 / 100 = 0.5.\nStep 2: 14% × 0.5 = 7%.",
-        "expRu": "Шаг 1: Доля порции равна 50 / 100 = 0.5.\nШаг 2: Умножаем 14% на эту долю и получаем 7%."
-    },
-    {
-        "id": "prac-logic-094",
-        "title": "Data Table Proportion #7",
-        "q": "A reference table shows that 100 g of a product supplies 24% of a nutrient's NRV. What share of the NRV is in a 25 g portion?",
-        "options": [
-            "6%",
-            "24%",
-            "1.0%",
-            "12%",
-            "3%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 25 / 100 = 0.25.\nStep 2: 24% × 0.25 = 6%.",
-        "expRu": "Шаг 1: Доля порции равна 25 / 100 = 0.25.\nШаг 2: Умножаем 24% на эту долю и получаем 6%."
-    },
-    {
-        "id": "prac-logic-095",
-        "title": "Data Table Proportion #8",
-        "q": "A reference table shows that 100 g of a product supplies 15% of a nutrient's NRV. What share of the NRV is in a 20 g portion?",
-        "options": [
-            "3%",
-            "15%",
-            "1.3%",
-            "7.5%",
-            "6%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 20 / 100 = 0.2.\nStep 2: 15% × 0.2 = 3%.",
-        "expRu": "Шаг 1: Доля порции равна 20 / 100 = 0.2.\nШаг 2: Умножаем 15% на эту долю и получаем 3%."
-    },
-    {
-        "id": "prac-logic-096",
-        "title": "Data Table Proportion #9",
-        "q": "A reference table shows that 100 g of a product supplies 35% of a nutrient's NRV. What share of the NRV is in a 10 g portion?",
-        "options": [
-            "3.5%",
-            "35%",
-            "0.3%",
-            "7%",
-            "5%"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Portion ratio = 10 / 100 = 0.1.\nStep 2: 35% × 0.1 = 3.5%.",
-        "expRu": "Шаг 1: Доля порции равна 10 / 100 = 0.1.\nШаг 2: Умножаем 35% на эту долю и получаем 3.5%."
-    },
-    {
-        "id": "prac-logic-097",
-        "title": "Age Sum & Pigeonhole Bounds",
-        "q": "The sum of the integer ages of ten adults (each at least 18) is 380 years. Therefore, we can deduce that:",
+        "id": "logic-25-ten-adults-age-sum-pigeonhole",
+        "title": "Average & Pigeonhole Deduction on Integer Ages",
+        "q": "The sum of the ages (taken as integer numbers) of ten people of age (i.e. 18 or older) is equal to 380 years. Therefore we can deduce that:",
         "options": [
             "at least one person is 39 years old or older",
             "all ten people are at least 19 years old",
@@ -1452,179 +394,15 @@ window.DB_LOGIC = [
             "if one person is younger than 20, then at least one of the others is older than 40",
             "if one person is older than 40, then at least one of the others is younger than 20"
         ],
-        "ans": 4,
-        "expEn": "Step 1: The average age of ten people is 380 / 10 = 38 years.\nStep 2: If one person is older than 40 (at least 41), the remaining 9 people have age sum at most 380 - 41 = 339.\nStep 3: Specifically, if one person is > 40, at least one other person must be younger than 20.",
-        "expRu": "Шаг 1: Средний возраст десяти человек равен 380 / 10 = 38 лет.\nШаг 2: Если один человек старше 40 лет (минимум 41), чтобы сумма оставалась равной 380, остальные не могут быть все «большими».\nШаг 3: В частности, хотя бы один из остальных моложе 20 лет."
+        "ans": 3,
+        "expEn": "Step 1: Check the average age: 380 / 10 = 38. All ten people could be exactly 38 (which disproves A) or one could be 18 and another 58 (which disproves B and C). Also one could be 41 and the others 37–38 (which disproves E).\nStep 2: Now test Option D: suppose one person is younger than 20 (since ages are integers, that person is at most 19).\nStep 3: Then the remaining 9 people have a combined age of at least 380 − 19 = 361 years.\nStep 4: If all 9 remaining people were ≤ 40, their sum would be at most 9 × 40 = 360 < 361 — impossible! Therefore at least one of the others MUST be older than 40 (Option D).",
+        "expRu": "Шаг 1: Средний возраст равен 380 / 10 = 38 лет. Сразу отсеиваем контрпримерами:\n• Все по 38 лет опровергает A.\n• Один 18-летний и один 58-летний опровергают B и C.\n• Один 41-летний и остальные около 37–38 лет опровергают E.\nШаг 2: Проверим D: если один человек младше 20 (то есть ему максимум 19 лет, так как возрасты целые), то сумма возрастов остальных 9 человек не меньше 380 − 19 = 361.\nШаг 3: Если бы все 9 были ≤ 40 лет, их сумма была бы не больше 9 × 40 = 360 < 361 — противоречие! Значит хотя бы один из остальных обязан быть старше 40 (вариант D).",
+        "expIt": "Passaggio 1: La media è 380 / 10 = 38: avere dieci persone di 38 anni confuta A; esempi analoghi confutano B, C ed E.\nPassaggio 2: Verifichiamo D: se una persona ha meno di 20 anni (al massimo 19), la somma delle altre 9 è almeno 380 − 19 = 361.\nPassaggio 3: Se tutte le altre 9 avessero al massimo 40 anni, la loro somma sarebbe ≤ 9 × 40 = 360 < 361 (impossibile). Quindi almeno un'altra persona ha più di 40 anni (opzione D)."
     },
     {
-        "id": "prac-logic-098",
-        "title": "Age Sum & Pigeonhole Bounds (Analog 1)",
-        "q": "The sum of the integer ages of five siblings is 100 years. Therefore, we can deduce that:",
-        "options": [
-            "at least one sibling is at least 20 years old",
-            "all five siblings are exactly 20 years old",
-            "no sibling can be older than 30",
-            "every sibling is at least 18 years old",
-            "at least three siblings are younger than 15"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: The average age of 5 siblings is 100 / 5 = 20.\nStep 2: By the pigeonhole principle, if all 5 were under 20, their sum would be at most 5 × 19 = 95 < 100.\nStep 3: Thus at least one sibling is at least 20 years old.",
-        "expRu": "Шаг 1: Средний возраст пяти братьев и сестёр равен 100 / 5 = 20.\nШаг 2: Если бы каждый был младше 20, сумма была бы не больше 5 · 19 = 95 < 100.\nШаг 3: Значит, хотя бы одному не меньше 20 лет."
-    },
-    {
-        "id": "prac-logic-099",
-        "title": "Age Sum & Pigeonhole Bounds (Analog 2)",
-        "q": "The total points scored by four players in a match is 84. Therefore, we can deduce that:",
-        "options": [
-            "all four players scored at least 21 points",
-            "at least one player scored at least 21 points",
-            "no player scored more than 25 points",
-            "at least two players tied for the highest score",
-            "every player scored an even number of points"
-        ],
-        "ans": 1,
-        "expEn": "Step 1: The mean score across 4 players is 84 / 4 = 21.\nStep 2: If every player scored 20 or fewer, the total could not exceed 80.\nStep 3: Therefore at least one player scored at least 21 points.",
-        "expRu": "Шаг 1: Среднее число очков на игрока равно 84 / 4 = 21.\nШаг 2: При максимуме 20 у каждого сумма не превысила бы 80.\nШаг 3: Следовательно, хотя бы один игрок набрал не менее 21 очка."
-    },
-    {
-        "id": "prac-logic-100",
-        "title": "Mean & Pigeonhole Deduction #1",
-        "q": "The sum of 6 positive integers is 120. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 20",
-            "every number is equal to 20",
-            "all numbers are strictly less than 20",
-            "at least 5 numbers are equal to 1",
-            "the largest number is at most 20"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 120 / 6 = 20.\nStep 2: If all 6 integers were <= 19, their sum would be at most 114 < 120.\nStep 3: Thus at least one number is >= 20.",
-        "expRu": "Шаг 1: Среднее значение равно 120 / 6 = 20.\nШаг 2: Если бы все числа были меньше 20, их сумма не превысила бы 114.\nШаг 3: Значит, хотя бы одно число не меньше 20."
-    },
-    {
-        "id": "prac-logic-101",
-        "title": "Mean & Pigeonhole Deduction #2",
-        "q": "The sum of 5 positive integers is 110. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 22",
-            "every number is equal to 22",
-            "all numbers are strictly less than 22",
-            "at least 4 numbers are equal to 1",
-            "the largest number is at most 22"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 110 / 5 = 22.\nStep 2: If all 5 integers were <= 21, their sum would be at most 105 < 110.\nStep 3: Thus at least one number is >= 22.",
-        "expRu": "Шаг 1: Среднее значение равно 110 / 5 = 22.\nШаг 2: Если бы все числа были меньше 22, их сумма не превысила бы 105.\nШаг 3: Значит, хотя бы одно число не меньше 22."
-    },
-    {
-        "id": "prac-logic-102",
-        "title": "Mean & Pigeonhole Deduction #3",
-        "q": "The sum of 4 positive integers is 92. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 23",
-            "every number is equal to 23",
-            "all numbers are strictly less than 23",
-            "at least 3 numbers are equal to 1",
-            "the largest number is at most 23"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 92 / 4 = 23.\nStep 2: If all 4 integers were <= 22, their sum would be at most 88 < 92.\nStep 3: Thus at least one number is >= 23.",
-        "expRu": "Шаг 1: Среднее значение равно 92 / 4 = 23.\nШаг 2: Если бы все числа были меньше 23, их сумма не превысила бы 88.\nШаг 3: Значит, хотя бы одно число не меньше 23."
-    },
-    {
-        "id": "prac-logic-103",
-        "title": "Mean & Pigeonhole Deduction #4",
-        "q": "The sum of 8 positive integers is 200. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 25",
-            "every number is equal to 25",
-            "all numbers are strictly less than 25",
-            "at least 7 numbers are equal to 1",
-            "the largest number is at most 25"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 200 / 8 = 25.\nStep 2: If all 8 integers were <= 24, their sum would be at most 192 < 200.\nStep 3: Thus at least one number is >= 25.",
-        "expRu": "Шаг 1: Среднее значение равно 200 / 8 = 25.\nШаг 2: Если бы все числа были меньше 25, их сумма не превысила бы 192.\nШаг 3: Значит, хотя бы одно число не меньше 25."
-    },
-    {
-        "id": "prac-logic-104",
-        "title": "Mean & Pigeonhole Deduction #5",
-        "q": "The sum of 5 positive integers is 135. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 27",
-            "every number is equal to 27",
-            "all numbers are strictly less than 27",
-            "at least 4 numbers are equal to 1",
-            "the largest number is at most 27"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 135 / 5 = 27.\nStep 2: If all 5 integers were <= 26, their sum would be at most 130 < 135.\nStep 3: Thus at least one number is >= 27.",
-        "expRu": "Шаг 1: Среднее значение равно 135 / 5 = 27.\nШаг 2: Если бы все числа были меньше 27, их сумма не превысила бы 130.\nШаг 3: Значит, хотя бы одно число не меньше 27."
-    },
-    {
-        "id": "prac-logic-105",
-        "title": "Mean & Pigeonhole Deduction #6",
-        "q": "The sum of 6 positive integers is 168. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 28",
-            "every number is equal to 28",
-            "all numbers are strictly less than 28",
-            "at least 5 numbers are equal to 1",
-            "the largest number is at most 28"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 168 / 6 = 28.\nStep 2: If all 6 integers were <= 27, their sum would be at most 162 < 168.\nStep 3: Thus at least one number is >= 28.",
-        "expRu": "Шаг 1: Среднее значение равно 168 / 6 = 28.\nШаг 2: Если бы все числа были меньше 28, их сумма не превысила бы 162.\nШаг 3: Значит, хотя бы одно число не меньше 28."
-    },
-    {
-        "id": "prac-logic-106",
-        "title": "Mean & Pigeonhole Deduction #7",
-        "q": "The sum of 4 positive integers is 104. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 26",
-            "every number is equal to 26",
-            "all numbers are strictly less than 26",
-            "at least 3 numbers are equal to 1",
-            "the largest number is at most 26"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 104 / 4 = 26.\nStep 2: If all 4 integers were <= 25, their sum would be at most 100 < 104.\nStep 3: Thus at least one number is >= 26.",
-        "expRu": "Шаг 1: Среднее значение равно 104 / 4 = 26.\nШаг 2: Если бы все числа были меньше 26, их сумма не превысила бы 100.\nШаг 3: Значит, хотя бы одно число не меньше 26."
-    },
-    {
-        "id": "prac-logic-107",
-        "title": "Mean & Pigeonhole Deduction #8",
-        "q": "The sum of 7 positive integers is 210. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 30",
-            "every number is equal to 30",
-            "all numbers are strictly less than 30",
-            "at least 6 numbers are equal to 1",
-            "the largest number is at most 30"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 210 / 7 = 30.\nStep 2: If all 7 integers were <= 29, their sum would be at most 203 < 210.\nStep 3: Thus at least one number is >= 30.",
-        "expRu": "Шаг 1: Среднее значение равно 210 / 7 = 30.\nШаг 2: Если бы все числа были меньше 30, их сумма не превысила бы 203.\nШаг 3: Значит, хотя бы одно число не меньше 30."
-    },
-    {
-        "id": "prac-logic-108",
-        "title": "Mean & Pigeonhole Deduction #9",
-        "q": "The sum of 5 positive integers is 145. What must be true?",
-        "options": [
-            "at least one of the numbers is at least 29",
-            "every number is equal to 29",
-            "all numbers are strictly less than 29",
-            "at least 4 numbers are equal to 1",
-            "the largest number is at most 29"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: Average = 145 / 5 = 29.\nStep 2: If all 5 integers were <= 28, their sum would be at most 140 < 145.\nStep 3: Thus at least one number is >= 29.",
-        "expRu": "Шаг 1: Среднее значение равно 145 / 5 = 29.\nШаг 2: Если бы все числа были меньше 29, их сумма не превысила бы 140.\nШаг 3: Значит, хотя бы одно число не меньше 29."
-    },
-    {
-        "id": "prac-logic-109",
-        "title": "Vault Code Digit Constraints",
-        "q": "Uncle Scrooge forgot a 4-digit vault combination of distinct digits (0–9). He recalls: it does not contain 4; the third digit is half the fourth; and the digits are in strictly ascending order from first to fourth. What is the minimum number of attempts needed to be sure to open the vault?",
+        "id": "logic-26-uncle-scrooge-vault-combination",
+        "title": "Combinatorial Enumeration with Constraints (Vault Code)",
+        "q": "Uncle Scrooge forgot the combination that opens his electronic vault. He only remembers that:<br>• the combination is made by 4 different digits (from 0 to 9)<br>• it does not contain 4<br>• the third digit is half of the fourth<br>• the digits are in ascending order from the first one to the last one<br>What is the minimum number of attempts Uncle Scrooge has to make to be sure to open his vault?",
         "options": [
             "6",
             "4",
@@ -1633,172 +411,152 @@ window.DB_LOGIC = [
             "3"
         ],
         "ans": 4,
-        "expEn": "Step 1: Since the 3rd digit d3 is half the 4th digit d4, d4 is even (2, 4, 6, or 8). Digit 4 is excluded, so d4 is not 4 and cannot be 8 (since d3 would be 4).\nStep 2: If d4 = 2, d3 = 1, leaving no two distinct digits strictly less than 1.\nStep 3: If d4 = 6, d3 = 3, and (d1, d2) can be (0,1), (0,2), or (1,2) — only 3 combinations, so 3 attempts guarantee opening it.",
-        "expRu": "Шаг 1: Третья цифра вдвое меньше четвёртой, поэтому четвёртая — чётная; цифра 4 запрещена, а 8 невозможна, иначе третья равна 4.\nШаг 2: При четвёртой цифре 2 третья равна 1 — подобрать две меньшие различные цифры нельзя.\nШаг 3: При четвёртой цифре 6 третья равна 3, а пара (первая, вторая) из {0,1,2} может быть только (0,1), (0,2) или (1,2) — всего 3 варианта (3 попытки)."
+        "expEn": "Step 1: Let the 4 strictly ascending digits be d_1 < d_2 < d_3 < d_4, with d_4 = 2 · d_3 and no digit equal to 4.\nStep 2: List all possible pairs (d_3, d_4) with d_4 = 2 · d_3 ≤ 9:\n• (0, 0) -> digits not different.\n• (1, 2) -> impossible to pick two distinct digits d_1 < d_2 smaller than 1.\n• (2, 4) -> forbidden because 4 is not allowed.\n• (4, 8) -> forbidden because 4 is not allowed.\n• (3, 6) -> VALID! The only possible pair for the last two digits is (3, 6).\nStep 3: Choose two strictly ascending digits d_1 < d_2 from {0, 1, 2}: there are C(3, 2) = 3 choices — (0, 1), (0, 2), and (1, 2), giving 0136, 0236, and 1236.\nStep 4: To be 100% sure to open the vault in the worst case, he needs 3 attempts (Option E).",
+        "expRu": "Шаг 1: Пусть 4 строго возрастающие цифры — это d_1 < d_2 < d_3 < d_4, где d_4 = 2 · d_3 и цифра 4 запрещена.\nШаг 2: Переберём все возможные пары (d_3, d_4) при d_4 ≤ 9:\n• (1, 2) — перед 1 нельзя поставить две разные цифры.\n• (2, 4) и (4, 8) — запрещены, так как содержат 4.\n• (3, 6) — единственная подходящая пара!\nШаг 3: Перед тройкой нужно выбрать две разные цифры в порядке возрастания из {0, 1, 2}. Это C(3, 2) = 3 комбинации: 0136, 0236 и 1236.\nШаг 4: Чтобы гарантированно открыть сейф, достаточно 3 попыток (вариант E).",
+        "expIt": "Passaggio 1: Le 4 cifre sono strettamente crescenti d_1 < d_2 < d_3 < d_4, con d_4 = 2 · d_3 e senza la cifra 4.\nPassaggio 2: Tra le coppie (d_3, d_4) con d_4 = 2 · d_3 ≤ 9: (1,2) non lascia spazio a due cifre minori di 1; (2,4) e (4,8) contengono il 4; resta solo (3, 6).\nPassaggio 3: Le prime due cifre vanno scelte in {0, 1, 2} in ordine crescente: C(3, 2) = 3 combinazioni possibili (0136, 0236, 1236).\nPassaggio 4: Servono al minimo 3 tentativi per avere la certezza (opzione E)."
     },
     {
-        "id": "prac-logic-110",
-        "title": "Vault Code Digit Constraints (Analog 1)",
-        "q": "A 3-digit code uses distinct digits from 1 to 6 in strictly ascending order, and the last digit is twice the first digit. How many possible codes exist?",
+        "id": "logic-27-three-traits-contrapositive",
+        "title": "Contrapositive of Multi-Trait Implication",
+        "q": "A sample of a certain population is tested for three traits A, B and C. The results show that all people with trait A also have traits B and C.<br>Based on this information, we can infer that:",
         "options": [
-            "4",
-            "3",
-            "2",
-            "5",
-            "6"
+            "A person with trait B or C certainly has trait A",
+            "A person with both traits B and C certainly has trait A",
+            "A person without trait A certainly does not have both traits B and C",
+            "A person without trait B certainly does not have trait A",
+            "A person who have trait B or trait C certainly does not have trait A."
+        ],
+        "ans": 3,
+        "expEn": "Step 1: Write the given rule as an implication: Has A -> (Has B AND Has C).\nStep 2: Take the contrapositive: NOT(Has B AND Has C) -> NOT(Has A), which means if someone lacks B or lacks C, they cannot have A.\nStep 3: Even stronger: if someone lacks B (Option D), they certainly do not have both B and C, so they certainly do not have trait A.\nStep 4: Why the other options fail:\n• A and B reverse the implication (having B and/or C does not force having A).\n• C negates A rather than B/C.\n• E says having B or C forbids A, which is false.",
+        "expRu": "Шаг 1: Запишем условие в виде импликации: признак A → (признак B И признак C).\nШаг 2: Если у человека нет признака B (вариант D), у него заведомо нет пары «B и C» одновременно, а значит и признака A у него точно быть не может (контрапозиция).\nШаг 3: Почему остальные варианты неверны:\n• A и B разворачивают импликацию в обратную сторону: наличие B и/или C не гарантирует A.\n• C переворачивает следствие в посылку.\n• E утверждает, что при наличии B или C не может быть A — это не следует из условия.",
+        "expIt": "Passaggio 1: Scriviamo la regola come implicazione: A → (B E C).\nPassaggio 2: Per contronominale, chi non ha B (opzione D) non può avere insieme B e C, quindi non ha certamente il tratto A.\nPassaggio 3: Le altre opzioni invertono l'implicazione (A e B), negano la tesi invece dell'ipotesi (C) o introducono un divieto non previsto (E)."
+    },
+    {
+        "id": "logic-28-hospital-confirmatory-test-fever",
+        "title": "Existential Deduction from Universal & Partial Premises",
+        "q": "In a hospital, every patient sent for a confirmatory diagnostic test is classified as a patient with suspected infection, and some patients sent for a confirmatory test have no fever.<br>Which conclusion must be true?",
+        "options": [
+            "Some patients with no fever are classified as having a suspected infection",
+            "Every patient classified as having a suspected infection has no fever",
+            "Some patients with a positive screening result are sent for a confirmatory test",
+            "No patient with a fever is sent for a confirmatory test",
+            "Every patient with no fever is classified as having a suspected infection"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: From the two premises, there is at least one patient who (1) was sent for a confirmatory test and (2) has no fever.\nStep 2: Because EVERY patient sent for a confirmatory test is classified as having a suspected infection, that same patient (or patients) is ALSO classified as having a suspected infection.\nStep 3: Thus 'Some patients with no fever are classified as having a suspected infection' MUST be true (Option A).\nStep 4: B and E overgeneralize 'some' into 'every'; C and D bring in unstated assumptions (screening results or fever presence).",
+        "expRu": "Шаг 1: Из двух посылок следует, что существует хотя бы один пациент, направленный на подтверждающий тест и не имеющий температуры.\nШаг 2: Так как КАЖДЫЙ пациент, направленный на этот тест, относится к группе с подозрением на инфекцию, этот пациент тоже попадает в эту классификацию.\nШаг 3: Значит гарантированно верно 'Some patients with no fever are classified as having a suspected infection' (вариант A).\nШаг 4: B и E подменяют «некоторые» на «каждый», а C и D опираются на факты, которых нет в условии.",
+        "expIt": "Passaggio 1: Esiste almeno un paziente inviato al test di conferma che non ha febbre.\nPassaggio 2: Poiché ogni paziente inviato al test è classificato con sospetta infezione, vale 'Some patients with no fever are classified as having a suspected infection' (opzione A).\nPassaggio 3: B ed E generalizzano indebitamente a «tutti», mentre C e D introducono ipotesi non date."
+    },
+    {
+        "id": "logic-29-geochemistry-researchers-chain",
+        "title": "Existential Chain (Geochemistry & Water-Safety)",
+        "q": "All geochemistry researchers are field-trained. Some field-trained researchers are not certified divers. Every field-trained researcher who is not a certified diver has completed water-safety training.<br>Which statement must be true?",
+        "options": [
+            "Every geochemistry researcher has completed water-safety training.",
+            "No certified diver has completed water-safety training.",
+            "Some researchers have completed water-safety training.",
+            "Some geochemistry researchers are not certified divers.",
+            "Every field-trained researcher is a geochemistry researcher."
+        ],
+        "ans": 2,
+        "expEn": "Step 1: Take the second and third premises together: some field-trained researchers are not certified divers, and every such researcher has completed water-safety training.\nStep 2: Therefore there exists at least one researcher who has completed water-safety training -> 'Some researchers have completed water-safety training' MUST be true (Option C).\nStep 3: Why the traps fail:\n• A assumes only non-divers are field-trained.\n• B assumes certified divers cannot have water-safety training.\n• D assumes the non-divers belong specifically to geochemistry.\n• E reverses the first universal statement.",
+        "expRu": "Шаг 1: Соединим вторую и третью посылки: некоторые полевые исследователи не имеют сертификата дайвера, и каждый такой исследователь прошёл курс безопасности на воде.\nШаг 2: Значит как минимум один исследователь точно прошёл курс безопасности на воде — 'Some researchers have completed water-safety training' (вариант C).\nШаг 3: Почему остальные неверны:\n• A неверно, так как часть исследователей могут быть сертифицированными дайверами без этого курса.\n• B не запрещает дайверам проходить курс безопасности на воде.\n• D не гарантирует, что «не-дайверы» — именно геохимики.\n• E разворачивает первую посылку задом наперёд.",
+        "expIt": "Passaggio 1: Alcuni ricercatori sul campo non sono sub certificati e ognuno di loro ha completato il corso di sicurezza in acqua.\nPassaggio 2: Ne segue che almeno un ricercatore ha completato il corso -> 'Some researchers have completed water-safety training' (opzione C).\nPassaggio 3: Le altre opzioni forzano conclusioni non garantite oppure invertono le premesse."
+    },
+    {
+        "id": "logic-30-wildlife-reserve-counterexample",
+        "title": "Identifying a Counterexample to a Universal Claim",
+        "q": "A wildlife reserve classifies species as follows: lynx is nocturnal and protected, owl is nocturnal and protected, badger is nocturnal and not protected, deer is not nocturnal and protected, and hare is neither nocturnal nor protected.<br>Which species is a counterexample to the statement \"Every nocturnal species is protected\"?",
+        "options": [
+            "Lynx",
+            "Owl",
+            "Badger",
+            "Deer",
+            "Hare"
+        ],
+        "ans": 2,
+        "expEn": "Step 1: A counterexample to 'Every nocturnal species is protected' must satisfy TWO conditions at once: (1) it IS nocturnal, and (2) it is NOT protected.\nStep 2: Check the species:\n• Lynx and Owl: nocturnal and protected (fit the rule, not counterexamples).\n• Badger: nocturnal AND not protected -> exact counterexample (Option C).\n• Deer: not nocturnal.\n• Hare: neither nocturnal nor protected.",
+        "expRu": "Шаг 1: Контрпример к утверждению «Каждый ночной вид находится под охраной» должен одновременно быть (1) ночным и (2) не находиться под охраной.\nШаг 2: Проверим виды из списка:\n• Рысь (Lynx) и сова (Owl) ночные и охраняемые — правило не нарушают.\n• Барсук (Badger) ночной, но не охраняемый — точный контрпример (вариант C).\n• Олень (Deer) не ночной; заяц (Hare) ни ночной, ни охраняемый.",
+        "expIt": "Passaggio 1: Un controesempio a «Ogni specie notturna è protetta» deve essere notturno ma NON protetto.\nPassaggio 2: Lince e gufo sono protetti; cervo non è notturno; lepre non è né notturna né protetta.\nPassaggio 3: Solo Badger (tasso) è notturno e non protetto (opzione C)."
+    },
+    {
+        "id": "logic-31-sports-club-set-difference-a-minus-b",
+        "title": "Set Difference (A \\ B)",
+        "q": "At a sports club, the 12 members are Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia, Hana, Ivan, Luca, Mei and Noor. Set A contains members who borrowed equipment in May: Ana, Bruno, Chiara, Diego, Elena, Farid and Giulia. Set B contains members whose equipment was returned late: Bruno, Elena, Hana and Ivan.<br>Which list is exactly A minus B?",
+        "options": [
+            "{Bruno, Elena, Hana, Ivan}",
+            "{Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia, Hana, Ivan}",
+            "{Bruno, Elena}",
+            "{Ana, Chiara, Diego, Farid, Giulia}",
+            "{Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia}"
+        ],
+        "ans": 3,
+        "expEn": "Step 1: The set difference A \\ B ('A minus B') consists of all elements that belong to A and DO NOT belong to B.\nStep 2: Start with A = {Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia} and remove any member present in B = {Bruno, Elena, Hana, Ivan}.\nStep 3: Bruno and Elena are removed, leaving {Ana, Chiara, Diego, Farid, Giulia} (Option D). (Hana and Ivan are in B, not in A, so they do not appear in A \\ B.)",
+        "expRu": "Шаг 1: Разность множеств A \\ B («A без B») включает элементы, которые входят в A и НЕ входят в B.\nШаг 2: Берём A = {Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia} и убираем оттуда тех, кто есть в B = {Bruno, Elena, Hana, Ivan}.\nШаг 3: Вычёркиваем Bruno и Elena, остаётся {Ana, Chiara, Diego, Farid, Giulia} (вариант D). Hana и Ivan в A не входили, поэтому их в разности нет.",
+        "expIt": "Passaggio 1: La differenza insiemistica A \\ B contiene gli elementi di A che NON appartengono a B.\nPassaggio 2: Da A = {Ana, Bruno, Chiara, Diego, Elena, Farid, Giulia} rimuoviamo Bruno ed Elena (presenti in B).\nPassaggio 3: Restano {Ana, Chiara, Diego, Farid, Giulia} (opzione D)."
+    },
+    {
+        "id": "logic-32-science-fair-negation-each",
+        "title": "Negating a Universal Statement ('Each ...')",
+        "q": "During the science fair, the statement \"Each project included a volcano experiment\" is false.<br>What can we conclude about the projects in the science fair?",
+        "options": [
+            "None of the projects included a volcano experiment.",
+            "All projects included a volcano experiment and another experiment.",
+            "Some projects did not include a volcano experiment.",
+            "Every project was solely a volcano experiment.",
+            "The projects included at least two different experiments."
+        ],
+        "ans": 2,
+        "expEn": "Step 1: The negation of 'Every/Each X has property P' is 'At least one (some) X does not have property P'.\nStep 2: Since 'Each project included a volcano experiment' is false, at least one project did NOT include a volcano experiment -> Option C ('Some projects did not include a volcano experiment').\nStep 3: Option A ('None') is too strong — some projects could still have a volcano experiment while at least one lacks it.",
+        "expRu": "Шаг 1: Отрицание утверждения «Каждый объект обладает свойством P» — это «Хотя бы один (некоторые) объект не обладает свойством P».\nШаг 2: Раз «Каждый проект включал эксперимент с вулканом» ложно, хотя бы один проект его не включал — вариант C ('Some projects did not include a volcano experiment').\nШаг 3: Вариант A («Ни один») слишком силён: часть проектов могла содержать эксперимент с вулканом, но хотя бы один — нет.",
+        "expIt": "Passaggio 1: Negare «Ogni progetto includeva l'esperimento del vulcano» significa che esiste almeno un progetto che NON lo includeva.\nPassaggio 2: Questo corrisponde a 'Some projects did not include a volcano experiment' (opzione C), mentre 'None' (A) è troppo forte."
+    },
+    {
+        "id": "logic-33-donuts-not-all-equivalence",
+        "title": "Equivalent Phrasing of 'Not All'",
+        "q": "The statement \"Not all donuts come out with a hole\" is equivalent to which of the following statements?",
+        "options": [
+            "Some donuts do not come out with a hole",
+            "Not everything with a hole is a donut",
+            "Not everything without a hole is a donut",
+            "All donuts come out with no hole",
+            "Some donuts are better than others"
+        ],
+        "ans": 0,
+        "expEn": "Step 1: In formal logic, 'Not all S are P' (¬∀x(S(x) -> P(x))) is logically equivalent to 'Some S are not P' (∃x(S(x) ∧ ¬P(x))).\nStep 2: Applying this directly to donuts and holes gives 'Some donuts do not come out with a hole' (Option A).\nStep 3: Option D ('All donuts have no hole') is stronger than needed; Options B and C talk about other objects with/without holes.",
+        "expRu": "Шаг 1: В логике высказывание «Не все S являются P» равносильно «Некоторые S не являются P».\nШаг 2: Для пончиков и дырок получаем 'Some donuts do not come out with a hole' (вариант A).\nШаг 3: Вариант D («У всех нет дырки») избыточно силён, а B и C меняют субъект высказывания.",
+        "expIt": "Passaggio 1: In logica, «Non tutti i S sono P» equivale a «Alcuni S non sono P».\nPassaggio 2: Otteniamo quindi 'Some donuts do not come out with a hole' (opzione A)."
+    },
+    {
+        "id": "logic-34-office-computers-not-all-latest-os",
+        "title": "Consequence of False Universal Claim (Office OS)",
+        "q": "Given that the statement \"All computers in the office run the latest operating system\" is false, we can affirm that in the office:",
+        "options": [
+            "No computer runs the latest operating system.",
+            "Only one computer runs the latest operating system.",
+            "All computers run an outdated operating system.",
+            "At least one computer does not run the latest operating system.",
+            "Every computer runs a different operating system."
+        ],
+        "ans": 3,
+        "expEn": "Step 1: Saying 'All computers run the latest OS' is FALSE means it is not the case that every single computer runs it.\nStep 2: Therefore there must be at least one computer that does NOT run the latest OS -> 'At least one computer does not run the latest operating system' (Option D).\nStep 3: A and C require zero computers with the latest OS, which is not forced; B and E are arbitrary.",
+        "expRu": "Шаг 1: Если утверждение «Все компьютеры в офисе работают на последней ОС» ложно, значит не каждый компьютер на ней работает.\nШаг 2: Следовательно, хотя бы один компьютер не работает на последней ОС — 'At least one computer does not run the latest operating system' (вариант D).\nШаг 3: Варианты A и C требуют, чтобы таких компьютеров не было вообще, а B и E ниоткуда не следуют.",
+        "expIt": "Passaggio 1: Se «Tutti i computer usano l'ultimo OS» è falsa, allora almeno un computer non usa l'ultimo OS.\nPassaggio 2: La conclusione certa è quindi l'opzione D ('At least one computer does not run the latest operating system')."
+    },
+    {
+        "id": "logic-35-badge-codes-length-and-digits",
+        "title": "Conjunctive Filter on Alphanumeric Strings",
+        "q": "An access-control rule says that a badge code passes inspection when it contains more than four characters and at least three digits.<br>Choose the line in which all four codes pass inspection.",
+        "options": [
+            "Q7M3 - AB123 - R8ST - K4P6",
+            "LM4567 - N8P901 - QR678 - S12T34",
+            "A1B2 - CD789 - E6FG - H123J",
+            "UV123 - W4XYZ - AB678 - C123D",
+            "FG456 - H7IJK - L2M3 - NOP890"
         ],
         "ans": 1,
-        "expEn": "Step 1: Let digits be d1 < d2 < d3 with d3 = 2·d1.\nStep 2: For d1 = 2 -> d3 = 4, d2 = 3 (1 code: 234). For d1 = 3 -> d3 = 6, d2 in {4, 5} (2 codes: 346, 356).\nStep 3: Total = 1 + 2 = 3 codes.",
-        "expRu": "Шаг 1: Пусть цифры d1 < d2 < d3 и d3 = 2·d1.\nШаг 2: При d1 = 2 получаем 234 (1 вариант); при d1 = 3 получаем 346 и 356 (2 варианта).\nШаг 3: Всего 3 кода."
-    },
-    {
-        "id": "prac-logic-111",
-        "title": "Vault Code Digit Constraints (Analog 2)",
-        "q": "A 3-digit PIN uses distinct digits from 0 to 5 in strictly ascending order, and the first digit is 1. How many valid PINs are possible?",
-        "options": [
-            "6",
-            "4",
-            "3",
-            "5",
-            "8"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: The first digit is 1, so the next two digits must be chosen from {2, 3, 4, 5} with d2 < d3.\nStep 2: Choosing 2 distinct digits out of 4 in ascending order gives C(4, 2) = 6 PINs.",
-        "expRu": "Шаг 1: Первая цифра равна 1, значит вторая и третья выбираются из {2, 3, 4, 5} в порядке возрастания.\nШаг 2: Число пар из 4 элементов равно C(4, 2) = 6."
-    },
-    {
-        "id": "prac-logic-112",
-        "title": "Digit Combinatorics #1",
-        "q": "A 3-digit lock code consists of distinct digits from 1 to 5 in ascending order starting with 1. How many distinct valid codes exist?",
-        "options": [
-            "6",
-            "7",
-            "8",
-            "9",
-            "10"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 1, there are 4 larger available digits (2, 3, 4, 5).\nStep 2: Selecting 2 of them in ascending order gives 6 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 1 доступно 4 больших цифр (2, 3, 4, 5).\nШаг 2: Выбрать 2 из них по возрастанию можно 6 способами."
-    },
-    {
-        "id": "prac-logic-113",
-        "title": "Digit Combinatorics #2",
-        "q": "A 3-digit lock code consists of distinct digits from 1 to 6 in ascending order starting with 2. How many distinct valid codes exist?",
-        "options": [
-            "6",
-            "7",
-            "8",
-            "9",
-            "10"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 2, there are 4 larger available digits (3, 4, 5, 6).\nStep 2: Selecting 2 of them in ascending order gives 6 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 2 доступно 4 больших цифр (3, 4, 5, 6).\nШаг 2: Выбрать 2 из них по возрастанию можно 6 способами."
-    },
-    {
-        "id": "prac-logic-114",
-        "title": "Digit Combinatorics #3",
-        "q": "A 3-digit lock code consists of distinct digits from 0 to 4 in ascending order starting with 1. How many distinct valid codes exist?",
-        "options": [
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 1, there are 3 larger available digits (2, 3, 4).\nStep 2: Selecting 2 of them in ascending order gives 3 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 1 доступно 3 больших цифр (2, 3, 4).\nШаг 2: Выбрать 2 из них по возрастанию можно 3 способами."
-    },
-    {
-        "id": "prac-logic-115",
-        "title": "Digit Combinatorics #4",
-        "q": "A 3-digit lock code consists of distinct digits from 1 to 7 in ascending order starting with 4. How many distinct valid codes exist?",
-        "options": [
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 4, there are 3 larger available digits (5, 6, 7).\nStep 2: Selecting 2 of them in ascending order gives 3 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 4 доступно 3 больших цифр (5, 6, 7).\nШаг 2: Выбрать 2 из них по возрастанию можно 3 способами."
-    },
-    {
-        "id": "prac-logic-116",
-        "title": "Digit Combinatorics #5",
-        "q": "A 3-digit lock code consists of distinct digits from 2 to 6 in ascending order starting with 2. How many distinct valid codes exist?",
-        "options": [
-            "6",
-            "7",
-            "8",
-            "9",
-            "10"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 2, there are 4 larger available digits (3, 4, 5, 6).\nStep 2: Selecting 2 of them in ascending order gives 6 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 2 доступно 4 больших цифр (3, 4, 5, 6).\nШаг 2: Выбрать 2 из них по возрастанию можно 6 способами."
-    },
-    {
-        "id": "prac-logic-117",
-        "title": "Digit Combinatorics #6",
-        "q": "A 3-digit lock code consists of distinct digits from 0 to 5 in ascending order starting with 2. How many distinct valid codes exist?",
-        "options": [
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 2, there are 3 larger available digits (3, 4, 5).\nStep 2: Selecting 2 of them in ascending order gives 3 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 2 доступно 3 больших цифр (3, 4, 5).\nШаг 2: Выбрать 2 из них по возрастанию можно 3 способами."
-    },
-    {
-        "id": "prac-logic-118",
-        "title": "Digit Combinatorics #7",
-        "q": "A 3-digit lock code consists of distinct digits from 1 to 6 in ascending order starting with 3. How many distinct valid codes exist?",
-        "options": [
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 3, there are 3 larger available digits (4, 5, 6).\nStep 2: Selecting 2 of them in ascending order gives 3 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 3 доступно 3 больших цифр (4, 5, 6).\nШаг 2: Выбрать 2 из них по возрастанию можно 3 способами."
-    },
-    {
-        "id": "prac-logic-119",
-        "title": "Digit Combinatorics #8",
-        "q": "A 3-digit lock code consists of distinct digits from 2 to 7 in ascending order starting with 4. How many distinct valid codes exist?",
-        "options": [
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 4, there are 3 larger available digits (5, 6, 7).\nStep 2: Selecting 2 of them in ascending order gives 3 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 4 доступно 3 больших цифр (5, 6, 7).\nШаг 2: Выбрать 2 из них по возрастанию можно 3 способами."
-    },
-    {
-        "id": "prac-logic-120",
-        "title": "Digit Combinatorics #9",
-        "q": "A 3-digit lock code consists of distinct digits from 0 to 6 in ascending order starting with 4. How many distinct valid codes exist?",
-        "options": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5"
-        ],
-        "ans": 0,
-        "expEn": "Step 1: After the starting digit 4, there are 2 larger available digits (5, 6).\nStep 2: Selecting 2 of them in ascending order gives 1 valid codes.",
-        "expRu": "Шаг 1: После первой цифры 4 доступно 2 больших цифр (5, 6).\nШаг 2: Выбрать 2 из них по возрастанию можно 1 способами."
+        "expEn": "Step 1: Every code in the winning line must satisfy BOTH: (1) length > 4 characters (so ≥ 5 chars) AND (2) count of digits ≥ 3.\nStep 2: Check Option B (LM4567 - N8P901 - QR678 - S12T34):\n• LM4567: 6 chars (> 4), 4 digits (≥ 3) ✓\n• N8P901: 6 chars (> 4), 4 digits (≥ 3) ✓\n• QR678: 5 chars (> 4), 3 digits (≥ 3) ✓\n• S12T34: 6 chars (> 4), 4 digits (≥ 3) ✓.\nStep 3: Every other option contains at least one code with ≤ 4 characters or < 3 digits (e.g. Q7M3 has 4 chars; W4XYZ has 1 digit; H7IJK has 1 digit). Thus Option B is correct.",
+        "expRu": "Шаг 1: Каждый код в верной строке должен одновременно иметь (1) больше 4 символов (то есть ≥ 5) И (2) не меньше 3 цифр.\nШаг 2: Проверим вариант B (LM4567 - N8P901 - QR678 - S12T34):\n• LM4567: 6 символов, 4 цифры ✓\n• N8P901: 6 символов, 4 цифры ✓\n• QR678: 5 символов, 3 цифры ✓\n• S12T34: 6 символов, 4 цифры ✓.\nШаг 3: В остальных строках хотя бы один код не проходит (например, Q7M3 — 4 символа, W4XYZ и H7IJK — по 1 цифре). Ответ: B.",
+        "expIt": "Passaggio 1: Ogni codice deve avere più di 4 caratteri (almeno 5) E almeno 3 cifre.\nPassaggio 2: Nell'opzione B (LM4567 - N8P901 - QR678 - S12T34) tutti e quattro i codici soddisfano entrambi i requisiti (lunghezze 6, 6, 5, 6 e cifre 4, 4, 3, 4).\nPassaggio 3: Tutte le altre righe contengono almeno un codice non valido. Risposta B."
     }
 ];
