@@ -48,7 +48,7 @@
             homeTitle: 'CEnT-S Preparation Hub',
             homeSubtitle: 'Выбери направление для работы: полноценные симуляции экзамена, тренировка по темам, сохранённые задачи или личный словарь.',
             cardExamsTitle: 'Exams & Simulations',
-            cardExamsDesc: 'Полноформатные пробные тесты на 60 заданий с таймером на 140 минут и расчётом баллов по шкале 1500.',
+            cardExamsDesc: 'Полноформатные пробные тесты с таймером на 140 минут и подсчётом баллов по системе +1 / −0,25 / 0 (максимум 65 баллов).',
             cardExamsCta: 'Перейти к экзаменам',
             cardPracticeTitle: 'Targeted Practice',
             cardPracticeDesc: 'Отработка отдельных секций (Reading, Math, Logic, Biology, Chemistry, Physics), перемешивание вопросов и режим Random.',
@@ -186,7 +186,7 @@
             homeTitle: 'CEnT-S Preparation Hub',
             homeSubtitle: 'Choose a study mode: full exam simulations, topic practice, saved bookmarks, or personal vocabulary.',
             cardExamsTitle: 'Exams & Simulations',
-            cardExamsDesc: 'Full 60-question mock tests with a 140-minute timer and 1500-point scaled score calculation.',
+            cardExamsDesc: 'Full CEnT-S mock tests with a 140-minute timer and +1 / −0.25 / 0 scoring (max 65 points).',
             cardExamsCta: 'Go to exams',
             cardPracticeTitle: 'Targeted Practice',
             cardPracticeDesc: 'Practice individual sections (Reading, Math, Logic, Biology, Chemistry, Physics), shuffle questions, and use Random mode.',
@@ -324,7 +324,7 @@
             homeTitle: 'CEnT-S Preparation Hub',
             homeSubtitle: 'Scegli una modalità: simulazioni d’esame complete, pratica per argomento, preferiti salvati o dizionario personale.',
             cardExamsTitle: 'Exams & Simulations',
-            cardExamsDesc: 'Prove complete da 60 domande con timer di 140 minuti e calcolo del punteggio su scala 1500.',
+            cardExamsDesc: 'Prove d’esame con timer di 140 minuti e punteggio +1 / −0,25 / 0 (massimo 65 punti).',
             cardExamsCta: 'Vai agli esami',
             cardPracticeTitle: 'Targeted Practice',
             cardPracticeDesc: 'Allenamento per singole sezioni (Reading, Math, Logic, Biology, Chemistry, Physics), ordine casuale e modalità Random.',
@@ -4209,7 +4209,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const qIdEscaped = String(fullQ.id || groupName).split("'").join("\\'");
         const baseIdEscaped = String(opts.baseQuestionId || fullQ.id || groupName).split("'").join("\\'");
         const uidEncoded = safeHash(fullQ.id || groupName);
-        const marked = isBookmarked(fullQ.id);
+        const marked = isBookmarked(fullQ);
         const starClass = marked ? 'bookmark-star-inline is-bookmarked' : 'bookmark-star-inline';
         const starChar = marked ? '★' : '☆';
         const isCollapsed = Boolean(savedEntry && savedEntry.collapsed);
@@ -4242,7 +4242,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                         ${collapseControlHtml}
                     </div>
                     <button type="button" onclick="openTaskHintPopover(this, '${safeQ}'); event.stopPropagation();" class="task-hint-btn" title="Подсказка">?</button>
-                    <button type="button" onclick="toggleBookmark('${safeQ}'); event.stopPropagation();" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
+                    <button type="button" data-bookmark-json="${safeQ}" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
                 </div>
                 <div id="card-${groupName}-body" class="${isCollapsed ? 'hide' : ''}">
                     ${includePassage ? renderPassageBoxWithZoom(fullQ.passage, fullQ.title || fullQ.sectionTitle || 'Reading Passage', 'mb-4') : ''}
@@ -4447,7 +4447,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             const groupName = 'prac-random-' + randomStepCounter;
             const safeQ = encodeURIComponent(JSON.stringify(qObj));
             const uidEncoded = safeHash(qObj.id || groupName);
-            const marked = isBookmarked(qObj.id);
+            const marked = isBookmarked(qObj);
             const starClass = marked ? 'bookmark-star-inline is-bookmarked' : 'bookmark-star-inline';
             const starChar = marked ? '★' : '☆';
             const topicTitle = deriveQuestionTopicTitle(qObj, qObj.sectionKey);
@@ -4471,7 +4471,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                             <span class="text-xs font-semibold sub-text">• ${topicTitle}</span>
                         </div>
                         <button type="button" onclick="openTaskHintPopover(this, '${safeQ}'); event.stopPropagation();" class="task-hint-btn" title="Подсказка">?</button>
-                    <button type="button" onclick="toggleBookmark('${safeQ}'); event.stopPropagation();" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
+                    <button type="button" data-bookmark-json="${safeQ}" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
                     </div>
                     ${renderPassageBoxWithZoom(qObj.passage, qObj.title || qObj.sectionTitle || 'Reading Passage', 'mb-4')}
                     <h4 class="adaptive-title font-medium mb-4 pr-12 text-xs sm:text-sm leading-relaxed">${stripTechnicalQuestionLabels(qObj.q)}</h4>
@@ -4973,7 +4973,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 const qNum = globalQNum++;
                 const safeQ = encodeURIComponent(JSON.stringify(fullQ));
                 const uidEncoded = safeHash(fullQ.id || ('q-' + qNum));
-                const marked = isBookmarked(fullQ.id);
+                const marked = isBookmarked(fullQ);
                 const starClass = marked ? 'bookmark-star-inline is-bookmarked' : 'bookmark-star-inline';
                 const starChar = marked ? '★' : '☆';
                 const topicTitle = deriveQuestionTopicTitle(fullQ, section.key);
@@ -4987,7 +4987,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 sectionHtml += `
                     <div class="focus-stream-card card-bg p-5 sm:p-6 pt-10 rounded-3xl shadow-sm border mb-5 relative" id="exam-q-box-${qNum}">
                         <button type="button" onclick="openTaskHintPopover(this, '${safeQ}'); event.stopPropagation();" class="task-hint-btn" title="Подсказка">?</button>
-                    <button type="button" onclick="toggleBookmark('${safeQ}'); event.stopPropagation();" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
+                    <button type="button" data-bookmark-json="${safeQ}" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
                         <div class="text-xs font-semibold sub-text mb-2 pr-12">Question ${qNum} • ${topicTitle}</div>
                         ${renderPassageBoxWithZoom(fullQ.passage, fullQ.title || fullQ.sectionTitle || 'Reading Passage', 'mb-4', fullQ.id)}
                         <h4 class="adaptive-title font-medium mb-3.5 pr-12 text-xs sm:text-sm leading-relaxed"><span class="sub-text font-bold mr-2">${qNum}.</span> ${stripTechnicalQuestionLabels(fullQ.q)}</h4>
@@ -5327,25 +5327,22 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             inputs.forEach((input) => (input.disabled = true));
         });
 
-        // Official CISIA normalized CEnT-S score (sum of normalized sections on the 65/55-point CISIA scale)
-        // plus conversion to our 1500-point simulator scale!
-        const avgDiffCoeff = sumItemWeights > 0 ? (sumItemWeights / totalQs) : 1.0;
-        const cisiaNormalizedPoints = Math.max(0, weightedRawScore);
-        const normDelta = cisiaNormalizedPoints - Math.max(0, rawScore);
-
-        // Convert normalized score into 1500-point scale (capped cleanly at 1500 when full score is reached)
-        const normalizedRatio = sumItemWeights > 0 ? Math.min(1, Math.max(0, weightedRawScore / sumItemWeights)) : 0;
-        const scaledScore = Math.round(normalizedRatio * 1500);
+        // CEnT-S scoring (+1 correct, -0.25 wrong, 0 unanswered), capped at 0..65
+        const maxExamPoints = 65;
+        const centsScore = Math.max(0, Math.min(maxExamPoints, Number(rawScore.toFixed(2))));
+        const centsScoreFormatted = Number.isInteger(centsScore)
+            ? String(centsScore)
+            : centsScore.toFixed(2).replace(/0$/, '');
 
         let zoneName = tUi('zoneGreen');
         let quoteText = tUi('quoteGreen');
-        if (scaledScore <= 600) {
+        if (centsScore <= 26) {
             zoneName = tUi('zoneRed');
             quoteText = tUi('quoteRed');
-        } else if (scaledScore <= 900) {
+        } else if (centsScore <= 39) {
             zoneName = tUi('zoneOrange');
             quoteText = tUi('quoteOrange');
-        } else if (scaledScore <= 1200) {
+        } else if (centsScore <= 52) {
             zoneName = tUi('zoneYellow');
             quoteText = tUi('quoteYellow');
         }
@@ -5353,15 +5350,15 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const activeExamEl = document.getElementById('view-active-exam');
         const activeTestId = (activeExamEl && activeExamEl.dataset.activeTestId) || ('gen-' + activeGeneratedTestIndex);
         const history = getStorage('cents_official_history');
-        history['genScore_' + activeTestId] = scaledScore;
+        history['genScore_' + activeTestId] = centsScore;
         history['genCisiaMeta_' + activeTestId] = {
             raw: Number(rawScore.toFixed(2)),
-            norm: Number(cisiaNormalizedPoints.toFixed(2)),
+            score65: centsScore,
+            maxScore: maxExamPoints,
             total: totalQs,
             correct: correctCount,
             wrong: wrongCount,
-            blank: blankCount,
-            coeff: Number(avgDiffCoeff.toFixed(3))
+            blank: blankCount
         };
         setStorage('cents_official_history', history);
 
@@ -5376,23 +5373,22 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const breakdownBox = document.getElementById('res-cisia-breakdown');
         const secBreakdownBox = document.getElementById('res-sections-breakdown');
 
-        if (scoreBox) scoreBox.innerText = scaledScore + ' / 1500';
+        if (scoreBox) scoreBox.innerText = centsScoreFormatted + ' / 65';
         if (zoneBox) zoneBox.innerText = zoneName;
         if (timeBox) timeBox.innerText = tUi('spentTimePrefix') + ' ' + Math.floor((140 * 60 - examTime) / 60) + ' ' + tUi('spentTimeSuffix');
         if (quoteBox) quoteBox.innerText = quoteText;
 
         if (breakdownBox) {
-            const signDelta = normDelta >= 0 ? `+${normDelta.toFixed(2)}` : normDelta.toFixed(2);
             breakdownBox.innerHTML = `
                 <div class="box-content-bg border rounded-2xl p-3">
-                    <div class="text-[10px] font-bold uppercase sub-text">Сырой балл CISIA</div>
-                    <div class="text-sm sm:text-base font-extrabold mt-0.5">${rawScore.toFixed(2)} / ${totalQs}</div>
-                    <div class="text-[10px] sub-text mt-0.5">+1 / 0 / −0.25</div>
+                    <div class="text-[10px] font-bold uppercase sub-text">Балл CEnT-S</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5">${centsScoreFormatted} / 65</div>
+                    <div class="text-[10px] sub-text mt-0.5">+1 / −0.25 / 0</div>
                 </div>
                 <div class="box-content-bg border rounded-2xl p-3">
-                    <div class="text-[10px] font-bold uppercase sub-text">Норм. балл (сложность)</div>
-                    <div class="text-sm sm:text-base font-extrabold mt-0.5">${cisiaNormalizedPoints.toFixed(2)} <span class="text-[11px] font-bold accent-tone-text">(${signDelta})</span></div>
-                    <div class="text-[10px] sub-text mt-0.5">Коэфф. ×${avgDiffCoeff.toFixed(2)}</div>
+                    <div class="text-[10px] font-bold uppercase sub-text">Штраф за ошибки</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5">−${(wrongCount * 0.25).toFixed(2)}</div>
+                    <div class="text-[10px] sub-text mt-0.5">Ошибок: ${wrongCount}</div>
                 </div>
                 <div class="box-content-bg border rounded-2xl p-3">
                     <div class="text-[10px] font-bold uppercase sub-text">Ответы</div>
@@ -5405,15 +5401,15 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (secBreakdownBox) {
             secBreakdownBox.innerHTML = sectionOrder.map((sKey) => {
                 const s = sectionStatsMap[sKey];
-                const sNorm = Math.max(0, s.weightedRaw);
-                const s1500 = s.weightSum > 0 ? Math.round(Math.min(1, Math.max(0, s.weightedRaw / s.weightSum)) * 1500) : 0;
+                const sPts = Math.max(0, Number(s.raw.toFixed(2)));
+                const sPtsStr = Number.isInteger(sPts) ? String(sPts) : sPts.toFixed(2);
                 return `
                     <div class="box-content-bg border rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-xs font-extrabold truncate">${escapeHtml(s.title)}</div>
-                            <div class="text-[10px] sub-text">Raw: ${s.raw.toFixed(2)} • Norm: ${sNorm.toFixed(2)} / ${s.total} (✓${s.correct} ○${s.blank} ✕${s.wrong})</div>
+                            <div class="text-[10px] sub-text">✓ ${s.correct} • ○ ${s.blank} • ✕ ${s.wrong} (из ${s.total})</div>
                         </div>
-                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full profile-tag flex-shrink-0">${s1500}</span>
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full profile-tag flex-shrink-0">${sPtsStr} балл(ов)</span>
                     </div>
                 `;
             }).join('');
@@ -7330,24 +7326,66 @@ function flipCurrentFlashcard() {
         return Array.isArray(b) ? b : [];
     }
 
-    function isBookmarked(uid) {
-        return getBookmarks().some((item) => item.id === uid);
+    function getBookmarkCanonicalKey(itemOrId) {
+        if (!itemOrId) return '';
+        if (typeof itemOrId === 'string') {
+            return String(itemOrId).trim();
+        }
+        if (itemOrId.id) return String(itemOrId.id).trim();
+        const stem = stripTechnicalQuestionLabels(itemOrId.q || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const passSnippet = String(itemOrId.passage || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        return stem + '||' + passSnippet;
     }
 
-    function toggleBookmark(safeJson) {
-        const data = JSON.parse(decodeURIComponent(safeJson));
+    function isBookmarked(uidOrItem) {
+        const targetKey = getBookmarkCanonicalKey(uidOrItem);
+        if (!targetKey) return false;
+        return getBookmarks().some((item) => {
+            if (!item) return false;
+            if (item.id && String(item.id).trim() === targetKey) return true;
+            return getBookmarkCanonicalKey(item) === targetKey;
+        });
+    }
+
+    function toggleBookmark(safeJson, clickedBtnEl) {
+        let data = null;
+        try {
+            data = typeof safeJson === 'string' ? JSON.parse(decodeURIComponent(safeJson)) : safeJson;
+        } catch (err) {
+            return;
+        }
+        if (!data) return;
+
+        const targetKey = getBookmarkCanonicalKey(data);
+        if (!targetKey) return;
+
         const bookmarks = getBookmarks();
-        const idx = bookmarks.findIndex((item) => item.id === data.id);
+        const idx = bookmarks.findIndex((item) => {
+            if (!item) return false;
+            if (data.id && item.id && String(item.id).trim() === String(data.id).trim()) return true;
+            return getBookmarkCanonicalKey(item) === targetKey;
+        });
+
         let nowMarked = false;
         if (idx > -1) {
             bookmarks.splice(idx, 1);
         } else {
-            bookmarks.push(data);
+            const normalizedRecord = {
+                ...data,
+                id: data.id || targetKey
+            };
+            bookmarks.push(normalizedRecord);
             nowMarked = true;
         }
         setStorage('cents_bookmarks', bookmarks);
-        const uidEncoded = safeHash(data.id);
-        document.querySelectorAll('button[data-uid="' + uidEncoded + '"]').forEach((btn) => {
+
+        const uidEncoded = safeHash(data.id || targetKey);
+        const matchingBtns = Array.from(document.querySelectorAll('button[data-uid="' + uidEncoded + '"]'));
+        if (clickedBtnEl && clickedBtnEl.nodeType === 1 && !matchingBtns.includes(clickedBtnEl)) {
+            matchingBtns.push(clickedBtnEl);
+        }
+
+        matchingBtns.forEach((btn) => {
             btn.innerHTML = nowMarked ? '★' : '☆';
             btn.classList.remove('star-pop');
             void btn.offsetWidth;
@@ -7358,6 +7396,17 @@ function flipCurrentFlashcard() {
         });
         if (activeTabName === 'bookmarks') loadBookmarksView();
     }
+
+    document.addEventListener('click', function (e) {
+        const target = e && e.target ? e.target : null;
+        if (!target) return;
+        const bmBtn = target.closest('button[data-bookmark-json]');
+        if (!bmBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rawEncoded = bmBtn.getAttribute('data-bookmark-json') || '';
+        toggleBookmark(rawEncoded, bmBtn);
+    }, true);
 
     const BOOKMARK_SUBSECTIONS = [
         { key: 'Reading', title: 'Reading Comprehension' },
@@ -7393,14 +7442,14 @@ function flipCurrentFlashcard() {
         `).join('');
         const safeQ = encodeURIComponent(JSON.stringify(q));
         const uidEncoded = safeHash(q.id);
-        const isMarked = isBookmarked(q.id);
+        const isMarked = isBookmarked(q);
         const starClass = isMarked ? 'bookmark-star-inline is-bookmarked' : 'bookmark-star-inline';
         const starChar = isMarked ? '★' : '☆';
         const topicTitle = deriveQuestionTopicTitle(q, secKey);
         return `
             <div class="focus-stream-card smooth-stream-enter card-bg p-5 sm:p-6 pt-10 rounded-3xl shadow-sm border relative" id="bm-card-${index}">
                 <button type="button" onclick="openTaskHintPopover(this, '${safeQ}'); event.stopPropagation();" class="task-hint-btn" title="Подсказка">?</button>
-                <button type="button" onclick="toggleBookmark('${safeQ}'); event.stopPropagation();" data-uid="${uidEncoded}" class="${starClass}" title="Bookmark">${starChar}</button>
+                <button type="button" data-bookmark-json="${safeQ}" data-uid="${uidEncoded}" class="${starClass}" title="Bookmark">${starChar}</button>
                 <div class="text-xs font-semibold sub-text mb-2 pr-12">${q.sectionTitle || secKey} • ${topicTitle}</div>
                 ${renderPassageBoxWithZoom(q.passage, q.title || q.sectionTitle || 'Reading Passage', 'mb-4')}
                 <h3 class="adaptive-title font-medium mb-4 pr-12 text-xs sm:text-sm">${stripTechnicalQuestionLabels(q.q)}</h3>
@@ -7822,7 +7871,7 @@ function flipCurrentFlashcard() {
 
         const examScores = Object.values(history || {}).filter((v) => typeof v === 'number' && Number.isFinite(v));
         const avgExamRatio = examScores.length > 0
-            ? Math.min(1, Math.max(0, (examScores.reduce((a, b) => a + b, 0) / examScores.length) / 1500))
+            ? Math.min(1, Math.max(0, (examScores.reduce((a, b) => a + b, 0) / examScores.length) / 65))
             : 0;
 
         const volumeFactor = Math.min(1, totalChecked / 60);
