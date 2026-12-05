@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CEnT-S Simulator</title>
-    <script src="tailwind.js"></script>
+    <link rel="icon" type="image/svg+xml" href="brand-mark.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };</script>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -19,7 +20,14 @@
     <nav class="glass-nav fixed top-0 w-full z-40 border-b">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
             <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
-                <h1 class="text-sm sm:text-xl font-bold tracking-tight cursor-pointer flex-shrink-0" onclick="switchTab('home')">CEnT-S</h1>
+                <button type="button" class="brand-lockup flex items-center gap-2 cursor-pointer flex-shrink-0" onclick="switchTab('home')" aria-label="CEnT-S PrepSim, на главную">
+                    <svg class="brand-mark w-[124px] h-[45px] sm:w-[148px] sm:h-[54px] flex-none overflow-visible" viewBox="66 44 404 146" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CEnT-S PrepSim">
+                        <path d="M151 67a62 62 0 1 0 0 106" fill="none" stroke="#176348" stroke-width="13" stroke-linecap="round"></path>
+                        <circle cx="159" cy="120" r="8" fill="#C34D3D"></circle>
+                        <text x="212" y="127" fill="var(--text-main)" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="600" letter-spacing="-2">CEnT-S</text>
+                        <text x="215" y="164" fill="#176348" font-family="Arial, Helvetica, sans-serif" font-size="24" letter-spacing="4">PREPSIM</text>
+                    </svg>
+                </button>
                 <div class="flex items-center gap-1 min-w-0">
                     <button type="button" id="account-menu-btn" onclick="handleAccountButtonClick()" class="custom-styled-select text-[11px] sm:text-sm font-semibold rounded-full px-3 sm:px-4 py-1 sm:py-1.5 outline-none cursor-pointer transition inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0" id="account-menu-title-attr">
                         <span id="account-avatar-emoji" class="flex-shrink-0">👱‍♂️</span>
@@ -30,6 +38,7 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Переключить тему" title="Переключить тему" class="custom-styled-select w-9 h-9 rounded-full inline-flex items-center justify-center text-base cursor-pointer flex-shrink-0">☀️</button>
                 <div id="main-nav-pill-wrap" class="pill-track hidden md:flex items-center space-x-1 p-1 rounded-full flex-shrink-0 border border-gray-200 dark:border-zinc-800 relative">
                     <div id="main-nav-bubble" class="sliding-pill-bubble accent-bubble"></div>
                     <button id="nav-home-pc" data-tab="home" class="pill-btn px-4 py-1.5 rounded-full font-medium text-xs transition relative z-10" onclick="switchTab('home')">Home</button>
@@ -40,16 +49,22 @@
                 </div>
 
                 <div class="md:hidden flex-shrink-0">
-                    <select id="mobile-nav-select" onchange="switchTab(this.value)" class="custom-styled-select text-[11px] font-semibold rounded-full px-2 py-1.5 outline-none cursor-pointer max-w-[98px]">
-                        <option value="home">🏠 Home</option>
-                        <option value="tests">📑 Exams</option>
-                        <option value="practice">⚡ Practice</option>
-                        <option value="bookmarks">⭐ Bookmarks</option>
-                        <option value="dictionary">📖 Dict</option>
-                    </select>
+                    <div class="mobile-nav-menu" id="mobile-nav-menu">
+                        <button type="button" id="mobile-nav-trigger" class="mobile-nav-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="mobile-nav-list" onclick="toggleMobileNavMenu()">
+                            <span id="mobile-nav-current-icon" aria-hidden="true">🏠</span>
+                            <span id="mobile-nav-current-label">Home</span>
+                            <svg class="mobile-nav-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+                        </button>
+                        <div class="mobile-nav-list hide" id="mobile-nav-list" role="menu" aria-labelledby="mobile-nav-trigger">
+                            <button type="button" class="mobile-nav-option" role="menuitem" data-tab="home" onclick="selectMobileNavTab('home')"><span>🏠</span><span data-nav-label="home">Home</span></button>
+                            <button type="button" class="mobile-nav-option" role="menuitem" data-tab="tests" onclick="selectMobileNavTab('tests')"><span>📑</span><span data-nav-label="tests">Exams</span></button>
+                            <button type="button" class="mobile-nav-option" role="menuitem" data-tab="practice" onclick="selectMobileNavTab('practice')"><span>⚡</span><span data-nav-label="practice">Practice</span></button>
+                            <button type="button" class="mobile-nav-option" role="menuitem" data-tab="bookmarks" onclick="selectMobileNavTab('bookmarks')"><span>⭐</span><span data-nav-label="bookmarks">Bookmarks</span></button>
+                            <button type="button" class="mobile-nav-option" role="menuitem" data-tab="dictionary" onclick="selectMobileNavTab('dictionary')"><span>📖</span><span data-nav-label="dictionary">Dictionary</span></button>
+                        </div>
+                    </div>
                 </div>
 
-                <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="custom-styled-select rounded-full flex-shrink-0" style="width:40px;height:40px;padding:0" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">☀️</button>
                 <div id="navbar-exam-timer-pill" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Наверх к шапке экзамена"
                      class="hide inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold tabular-nums profile-tag cursor-pointer shadow-sm transition-all duration-200 flex-shrink-0">
                     <span>⏱</span>
@@ -137,6 +152,38 @@
             <div class="space-y-4">
                 <h3 class="text-base sm:text-lg font-bold sub-text">Generated Tests</h3>
                 <div id="tests-grid-generated" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6"></div>
+            </div>
+
+            <!-- Free external mock PDFs, linked to their author's original downloads -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold sub-text">Free Mock Tests · Hakan Torun</h3>
+                        <p class="text-xs sub-text mt-1">Внешние PDF автора: 65 вопросов, 140 минут, ключ ответов в конце.</p>
+                    </div>
+                    <a href="https://hakantorun.net/cent-s-mock-test/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold profile-tag px-3 py-1.5 rounded-full">Страница автора ↗</a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <button type="button" data-external-mock-test="1" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(1)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 1</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                    <button type="button" data-external-mock-test="2" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(2)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 2</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                    <button type="button" data-external-mock-test="3" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(3)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 3</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                    <button type="button" data-external-mock-test="4" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(4)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 4</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                    <button type="button" data-external-mock-test="5" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(5)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 5</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                    <button type="button" data-external-mock-test="6" aria-expanded="false" aria-controls="external-mock-pdf-viewer" onclick="showExternalMockPdf(6)" class="levitating-card rounded-2xl p-5 border flex items-center justify-between gap-3 transition-all cursor-pointer text-left">
+                        <span><span class="block text-sm font-bold">CEnT-S Mock Test 6</span><span class="block text-[11px] sub-text mt-1">65 questions · Answer key + worked solutions</span></span><span data-pdf-action-label class="profile-accent-btn rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap">Открыть PDF ↗</span>
+                    </button>
+                </div>
+                <iframe id="external-mock-pdf-viewer" title="Просмотр PDF мок-теста CEnT-S" src="about:blank" class="hide w-full rounded-xl border" style="height:min(78vh, 900px); min-height:480px" loading="lazy"></iframe>
             </div>
         </div>
 
@@ -296,6 +343,10 @@
             <div id="practice-header-bar" class="mb-6 flex flex-wrap items-center justify-between gap-3 hide">
                 <div id="practice-title-info" class="text-lg font-bold"></div>
                 <div class="flex items-center gap-2">
+                    <div id="practice-source-toggle" class="inline-flex items-center gap-1 p-1 rounded-full border border-gray-200 dark:border-zinc-800" role="group" aria-label="Выбор банка заданий">
+                        <button type="button" id="practice-source-official" onclick="setPracticeSource('official')" class="custom-styled-select px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition cursor-pointer" aria-pressed="false">Official</button>
+                        <button type="button" id="practice-source-practice" onclick="setPracticeSource('practice')" class="profile-accent-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition cursor-pointer" aria-pressed="true">Generated</button>
+                    </div>
                     <label id="practice-quick-upload-wrap" class="custom-styled-select px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 hide">
                         <span class="add-file-label">Add file</span>
                         <input type="file" id="practice-section-file-input" accept="image/*" multiple onchange="handleCurrentSectionPhotoUpload(event)" class="hidden">
@@ -546,6 +597,7 @@
     <script src="db_official_test.js"></script>
     <script src="db_generated_test.js"></script>
     <script src="db_vocabulary.js"></script>
+    <script src="db_practice_sets.js"></script>
     <!-- Application logic -->
     <script src="app.js"></script>
 
@@ -874,3 +926,4 @@
 
 </body>
 </html>
+

@@ -12,6 +12,20 @@
  *   db_generated_test.js-> window.DB_GENERATED_TESTS  (array of full 60-question exams)
  */
 (function () {
+    // A short delegated press feedback works for both static and dynamically
+    // rendered controls without adding per-button listeners.
+    document.addEventListener('pointerdown', (event) => {
+        const target = event.target instanceof Element
+            ? event.target.closest('button, [role="button"], input[type="button"], input[type="submit"]')
+            : null;
+        if (!target || target.matches(':disabled, [aria-disabled="true"]')) return;
+        target.classList.remove('is-pressing');
+        // Restart the animation when the same control is tapped repeatedly.
+        void target.offsetWidth;
+        target.classList.add('is-pressing');
+        window.setTimeout(() => target.classList.remove('is-pressing'), 420);
+    }, { passive: true });
+
     const PRACTICE_SECTIONS = [
         { key: 'Reading', title: 'Reading Comprehension' },
         { key: 'Math', title: 'Mathematics' },
@@ -531,13 +545,19 @@
         setTextById('nav-bookmarks-pc', tUi('navBookmarks'));
         setTextById('nav-dictionary-pc', tUi('navDict'));
 
-        const mobSel = document.getElementById('mobile-nav-select');
-        if (mobSel && mobSel.options.length >= 5) {
-            mobSel.options[0].text = tUi('mobHome');
-            mobSel.options[1].text = tUi('mobExams');
-            mobSel.options[2].text = tUi('mobPractice');
-            mobSel.options[3].text = tUi('mobBookmarks');
-            mobSel.options[4].text = tUi('mobDict');
+        const mobileNavLabels = {
+            home: tUi('mobHome'),
+            tests: tUi('mobExams'),
+            practice: tUi('mobPractice'),
+            bookmarks: tUi('mobBookmarks'),
+            dictionary: tUi('mobDict')
+        };
+        Object.entries(mobileNavLabels).forEach(([tab, label]) => {
+            const optionLabel = document.querySelector(`[data-nav-label="${tab}"]`);
+            if (optionLabel) optionLabel.textContent = label.replace(/^\S+\s*/, '');
+        });
+        if (typeof updateMobileNavMenu === 'function') {
+            updateMobileNavMenu(document.querySelector('.mobile-nav-option.is-current')?.dataset.tab || 'home');
         }
 
         // Account modal theme & language controls
@@ -550,13 +570,6 @@
 
         const isDark = document.body.classList.contains('dark');
         setTextById('profile-theme-icon', isDark ? '🌙' : '☀️');
-        const headerThemeButton = document.getElementById('theme-toggle-btn');
-        if (headerThemeButton) {
-            const label = { ru: 'Тёмная тема', en: 'Dark theme', it: 'Tema scuro' }[currentUiLang];
-            headerThemeButton.setAttribute('aria-label', label);
-            headerThemeButton.setAttribute('aria-pressed', String(isDark));
-            headerThemeButton.title = label;
-        }
         setTextById('profile-theme-btn-text', isDark ? tUi('themeDarkLabel') : tUi('themeLightLabel'));
 
         document.querySelectorAll('#profile-lang-buttons .ui-lang-btn').forEach((btn) => {
@@ -742,6 +755,7 @@
     let examTime = 140 * 60;
     let activeExamData = [];
     let activePracticeCategory = null;
+    let activePracticeSource = 'practice';
     const PRACTICE_ORDER_KEYS = ['Reading', 'Math', 'Logic', 'Biology', 'Chemistry', 'Physics', 'Random', 'MyPhotos'];
     const BOOKMARK_ORDER_KEYS = ['All', 'Reading', 'Math', 'Logic', 'Biology', 'Chemistry', 'Physics'];
     let lastPracticeCategory = null;
@@ -2338,59 +2352,68 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return map[cat] || 'Practice Task';
     }
 
-    let focusScrollUpdateTimer = null;
+    let focusScrollRafPending = false;
 
     function updateConveyorFocusStates() {
+        focusScrollRafPending = false;
         const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        // Tighter active band: enters later (around 72% down viewport) and exits earlier (around 24% from top)
+        const bandTop = vh * 0.22;
+        const bandBottom = vh * 0.74;
         const viewportCenter = vh * 0.48;
-        const topCards = document.querySelectorAll('.focus-stream-card');
+
+        // 1. Strictly ONE top-level task card in focus at a time (the one closest to viewport center)
+        const topCards = Array.from(document.querySelectorAll('.focus-stream-card'));
         let closestTop = null;
         let closestTopDist = Infinity;
 
         topCards.forEach((card) => {
+            card.classList.remove('in-focus');
             if (!card.offsetParent && card.offsetHeight === 0) return;
             const rect = card.getBoundingClientRect();
-            if (rect.bottom <= vh * 0.14 || rect.top >= vh * 0.86) return;
-            const distance = Math.abs(rect.top + rect.height * 0.5 - viewportCenter);
-            if (distance < closestTopDist) {
-                closestTopDist = distance;
+            const isVisibleOnScreen = rect.bottom > vh * 0.14 && rect.top < vh * 0.86;
+            if (!isVisibleOnScreen) return;
+
+            const cardCenter = rect.top + rect.height * 0.5;
+            const dist = Math.abs(cardCenter - viewportCenter);
+            if (dist < closestTopDist) {
+                closestTopDist = dist;
                 closestTop = card;
             }
         });
 
-        document.querySelectorAll('.focus-stream-card.in-focus').forEach((card) => {
-            if (card !== closestTop) card.classList.remove('in-focus');
-        });
-        if (closestTop) closestTop.classList.add('in-focus');
+        if (closestTop) {
+            closestTop.classList.add('in-focus');
+        }
 
-        const subCards = document.querySelectorAll('.focus-sub-card');
-        let closestSub = null;
-        let closestSubDist = Infinity;
+        // 2. Nested questions inside Reading passages: each question zooms in/out individually as you scroll through the passage
+        const subCards = Array.from(document.querySelectorAll('.focus-sub-card'));
+        let bestSub = null;
+        let bestSubDist = Infinity;
         subCards.forEach((sub) => {
             if (!sub.offsetParent && sub.offsetHeight === 0) return;
             const rect = sub.getBoundingClientRect();
-            if (rect.bottom <= vh * 0.25 || rect.top >= vh * 0.72) return;
-            const distance = Math.abs(rect.top + rect.height * 0.5 - viewportCenter);
-            if (distance < closestSubDist) {
-                closestSubDist = distance;
-                closestSub = sub;
+            if (rect.bottom > vh * 0.25 && rect.top < vh * 0.72) {
+                const dist = Math.abs((rect.top + rect.height * 0.5) - viewportCenter);
+                if (dist < bestSubDist) {
+                    bestSubDist = dist;
+                    bestSub = sub;
+                }
             }
+            sub.classList.remove('in-focus');
         });
-
-        document.querySelectorAll('.focus-sub-card.in-focus').forEach((sub) => {
-            if (sub !== closestSub) sub.classList.remove('in-focus');
-        });
-        if (closestSub) closestSub.classList.add('in-focus');
+        if (bestSub) {
+            bestSub.classList.add('in-focus');
+        }
     }
 
     function scheduleConveyorUpdate() {
-        if (focusScrollUpdateTimer) clearTimeout(focusScrollUpdateTimer);
-        focusScrollUpdateTimer = setTimeout(() => {
-            focusScrollUpdateTimer = null;
-            updatePracticeFloatingSwitcherVisibility();
-            requestAnimationFrame(updateConveyorFocusStates);
-        }, 100);
+        if (focusScrollRafPending) return;
+        focusScrollRafPending = true;
+        updatePracticeFloatingSwitcherVisibility();
+        requestAnimationFrame(updateConveyorFocusStates);
     }
+
     function togglePracticeFloatingMenu() {
         const menu = document.getElementById('practice-floating-menu');
         if (!menu) return;
@@ -2482,7 +2505,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
         if (!window.__centsConveyorBound) {
             window.__centsConveyorBound = true;
-            window.addEventListener('scroll', () => { syncNavbarExamTimerVisibility(); scheduleConveyorUpdate(); }, { passive: true });
+            window.addEventListener('scroll', () => { updatePracticeFloatingSwitcherVisibility(); syncNavbarExamTimerVisibility(); scheduleConveyorUpdate(); }, { passive: true });
             window.addEventListener('resize', scheduleConveyorUpdate, { passive: true });
         }
         requestAnimationFrame(() => {
@@ -3555,6 +3578,34 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         Physics: 'DB_PHYSICS'
     };
 
+    function getPracticeSourceFor(category) {
+        const saved = getStorage('cents_practice_source');
+        if (saved && ['official', 'practice'].includes(saved[category])) return saved[category];
+        return category === 'Math' || category === 'Logic' ? 'official' : 'practice';
+    }
+
+    function updatePracticeSourceButtons() {
+        const officialBtn = document.getElementById('practice-source-official');
+        const practiceBtn = document.getElementById('practice-source-practice');
+        if (!officialBtn || !practiceBtn) return;
+        const officialSelected = activePracticeSource === 'official';
+        officialBtn.classList.toggle('profile-accent-btn', officialSelected);
+        officialBtn.classList.toggle('custom-styled-select', !officialSelected);
+        practiceBtn.classList.toggle('profile-accent-btn', !officialSelected);
+        practiceBtn.classList.toggle('custom-styled-select', officialSelected);
+        officialBtn.setAttribute('aria-pressed', String(officialSelected));
+        practiceBtn.setAttribute('aria-pressed', String(!officialSelected));
+    }
+
+    function setPracticeSource(source) {
+        if (!['official', 'practice'].includes(source) || !activePracticeCategory) return;
+        activePracticeSource = source;
+        const saved = getStorage('cents_practice_source');
+        setStorage('cents_practice_source', { ...(saved || {}), [activePracticeCategory]: source });
+        updatePracticeSourceButtons();
+        loadPractice(activePracticeCategory, false);
+    }
+
     function cleanQuestionStem(qObj) {
         return { ...qObj, q: stripTechnicalQuestionLabels(qObj.q) };
     }
@@ -3837,11 +3888,16 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return uniqueItems;
     }
 
-    function getSectionPracticeItems(category) {
-        const name = SECTION_DATA_NAMES[category];
-        const arr = name ? window[name] : null;
-        const baseList = Array.isArray(arr) ? arr : [];
-        return buildDoubledPracticeBank(category, baseList);
+    function getSectionPracticeItems(category, source) {
+        const selectedSource = source || (category === activePracticeCategory ? activePracticeSource : getPracticeSourceFor(category));
+        if (selectedSource === 'official') {
+            const name = SECTION_DATA_NAMES[category];
+            const bank = name ? window[name] : null;
+            return Array.isArray(bank) ? bank : [];
+        }
+        const practiceSets = window.DB_PRACTICE_SETS;
+        const generated = practiceSets && Array.isArray(practiceSets[category]) ? practiceSets[category] : [];
+        return generated;
     }
 
     function buildShuffledIndices(length) {
@@ -4614,6 +4670,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     function loadPractice(category, shouldReshuffle) {
+        activePracticeSource = getPracticeSourceFor(category);
+        updatePracticeSourceButtons();
+        const sourceToggle = document.getElementById('practice-source-toggle');
+        if (sourceToggle) sourceToggle.classList.toggle('hide', category === 'Random' || category === 'MyPhotos');
         const prevIdx = lastPracticeCategory ? PRACTICE_ORDER_KEYS.indexOf(lastPracticeCategory) : -1;
         const nextIdx = PRACTICE_ORDER_KEYS.indexOf(category);
         let slideDirClass = '';
@@ -4670,9 +4730,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
         const sectionMeta = PRACTICE_SECTIONS.find((s) => s.key === category) || { key: category, title: category };
         const rawItems = getSectionPracticeItems(category);
+        const practiceOrderKey = category + '-' + activePracticeSource;
         const orderedIndices = shouldReshuffle
-            ? (() => { const fresh = buildShuffledIndices(rawItems.length); saveFixedCategoryOrder(category, fresh); return fresh; })()
-            : getFixedCategoryOrder(category, rawItems.length);
+            ? (() => { const fresh = buildShuffledIndices(rawItems.length); saveFixedCategoryOrder(practiceOrderKey, fresh); return fresh; })()
+            : getFixedCategoryOrder(practiceOrderKey, rawItems.length);
 
         const resolvedEntries = enforceMaxTwoConsecutiveFirstAnswersInEntries(
             orderedIndices.map((origIdx) => {
@@ -4688,7 +4749,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const titleInfo = document.getElementById('practice-title-info');
         const regenBtn = document.getElementById('practice-regen-btn');
         if (headerBar) headerBar.classList.remove('hide');
-        if (titleInfo) titleInfo.innerText = 'Practice: ' + sectionMeta.title + ' (' + totalCount + ' questions)';
+        if (titleInfo) titleInfo.innerText = (activePracticeSource === 'official' ? 'Official' : 'Generated') + ': ' + sectionMeta.title + ' (' + totalCount + ' questions)';
         if (regenBtn) regenBtn.classList.remove('hide');
 
         if (!containerEl) return;
@@ -4936,16 +4997,18 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         (sectionsList || []).forEach((section) => {
             const rawEntries = Array.isArray(section.questions) ? section.questions : [];
             if (rawEntries.length === 0) return;
-            const entries = restored || isOfficialExam
+            const isFixedGeneratedMock = String(testId || '').startsWith('generated-mock-v2-');
+            const entries = restored || isOfficialExam || isFixedGeneratedMock
                 ? rawEntries
                 : buildDiverseGeneratedSectionQuestions(section, usedExamQuestionKeys);
-            const preparedSection = { key: section.key, title: section.title, questions: [] };
+            const preparedSection = { key: section.key, title: section.title, timeMinutes: section.timeMinutes || null, questions: [] };
             if (!restored) examAttempt.sections.push(preparedSection);
-            let sectionHtml = `<div class="mt-8 mb-4"><h3 class="text-lg sm:text-xl font-bold">${section.title}</h3></div>`;
+            const sectionTimeLabel = Number(section.timeMinutes) > 0 ? `<span class="profile-tag rounded-full px-3 py-1 text-[11px] font-bold">Suggested: ${Number(section.timeMinutes)} min</span>` : '';
+            let sectionHtml = `<div class="mt-8 mb-4 flex flex-wrap items-center justify-between gap-2"><h3 class="text-lg sm:text-xl font-bold">${section.title}</h3>${sectionTimeLabel}</div>`;
             entries.forEach((entry, eIdx) => {
                 let fullQ = { ...entry, sectionKey: section.key, sectionTitle: section.title };
-                if (!restored && !isOfficialExam) fullQ = rotateReadingOptions(fullQ, section.key === 'Reading');
-                if (!restored && !isOfficialExam && fullQ.ans === 0) {
+                if (!restored && !isOfficialExam && !isFixedGeneratedMock) fullQ = rotateReadingOptions(fullQ, section.key === 'Reading');
+                if (!restored && !isOfficialExam && !isFixedGeneratedMock && fullQ.ans === 0) {
                     if (examConsecutiveACount >= 2) {
                         fullQ = rotateQuestionAnswerAwayFromA(fullQ, globalQNum + eIdx + 1);
                     }
@@ -5677,256 +5740,447 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
 
-    let vocabGameMode = 'random';
+    // Interactive 3-Lane Vocabulary Runner Game ("Игра")
+    let vocabGameMode = 'random'; // 'en2ru' | 'ru2en' | 'random'
+    let runnerLives = 3;
+    let runnerReviews = [];
+    let runnerNextTimer = null;
+    let vocabGameStarted = false;
     let vocabGameActive = false;
+    let vocabGameOver = false;
+    let vocabGameOverReason = '';
+    let vocabGameScore = 0;
+    let vocabGameBestScore = 0;
+    let vocabGameStreak = 0;
+    let vocabGameStep = 0;
+    let vocabGameCurrentRound = null;
+    let vocabGameTimeLeft = 5.0;
+    let vocabGameTimeTotal = 5.0;
+    let vocabGameLastGain = 0;
+    let vocabGameFeedback = null; // { laneIdx, isCorrect, text }
     let vocabGameRafId = null;
     let vocabGameLastTs = 0;
-    let trailPace = 'steady';
-    let trail = null;
-    const TRAIL_GOAL = 15;
-    const TRAIL_TIMES = { calm: 0, steady: 10, fast: 6, custom: 15 };
+
+    function computeVocabGameTimeLimit(stepIdx) {
+        // Starts at 5.00s and shrinks with a smooth diminishing curve so late steps never chop off whole seconds
+        const s = Math.max(0, Number(stepIdx) || 0);
+        const minFloor = 1.45;
+        const maxSpan = 5.0 - minFloor; // 3.55s
+        const decayTau = 14.0;
+        const t = minFloor + maxSpan * Math.exp(-s / decayTau);
+        return Math.round(t * 100) / 100;
+    }
+
+    function computeGeometricPointsGain(streakAfterHit, timeRatioLeft) {
+        // Geometric progression: grows multiplicatively with each consecutive hit + bonus for quick reaction
+        const safeStreak = Math.max(1, streakAfterHit);
+        const geomFactor = Math.pow(1.22, Math.min(safeStreak - 1, 18));
+        const speedBonus = 1 + Math.max(0, Math.min(0.5, (timeRatioLeft || 0) * 0.5));
+        return Math.max(10, Math.round(25 * geomFactor * speedBonus));
+    }
 
     function stopVocabGameLoop() {
-        if (vocabGameRafId !== null) cancelAnimationFrame(vocabGameRafId);
-        vocabGameRafId = null;
+        clearTimeout(runnerNextTimer);
+        if (vocabGameRafId) {
+            cancelAnimationFrame(vocabGameRafId);
+            vocabGameRafId = null;
+        }
         vocabGameLastTs = 0;
     }
 
     function getVocabGamePool() {
-        const words = new Set();
-        const translations = new Set();
-        return getCombinedVocabularyEntries('both').filter(item => {
-            const word = String(item.word || '').trim().toLowerCase();
-            const trans = String(item.trans || '').trim().toLowerCase();
-            if (!word || !trans || words.has(word) || translations.has(trans)) return false;
-            words.add(word);
-            translations.add(trans);
-            return true;
-        });
+        const pool = getCombinedVocabularyEntries('both');
+        return (pool || []).filter((item) => item && item.word && item.trans);
     }
 
-    function trailBestKey() {
-        const paceKey = trailPace === 'custom' ? 'custom_' + TRAIL_TIMES.custom : trailPace;
-        return 'cents_trail_best_v1_' + currentUser + '_' + paceKey + '_' + vocabGameMode;
-    }
+    function buildVocabGameRound(stepIdx, modeOverride) {
+        const pool = getVocabGamePool();
+        if (pool.length < 3) return null;
 
-    function trailBest() {
-        try { return Number(localStorage.getItem(trailBestKey())) || 0; } catch { return 0; }
-    }
+        const chosenMode = (modeOverride || vocabGameMode || 'random');
+        const dir = chosenMode === 'random'
+            ? (Math.random() < 0.5 ? 'en2ru' : 'ru2en')
+            : chosenMode;
 
-    function buildVocabGameRound() {
-        const dueIndex = trail.reviews.findIndex(review => review.due <= trail.turn);
-        const review = dueIndex < 0 ? null : trail.reviews.splice(dueIndex, 1)[0];
-        let candidates = trail.pool.filter(item => !trail.seen.has(item.word) && !trail.reviews.some(r => r.item.word === item.word));
-        if (!candidates.length) {
-            trail.seen.clear();
-            candidates = trail.pool.filter(item => item.word !== trail.round?.item.word);
+        const reviewIndex = runnerReviews.findIndex(item => item.due <= stepIdx);
+        const review = reviewIndex < 0 ? null : runnerReviews.splice(reviewIndex, 1)[0];
+        const fresh = pool.filter(item => !runnerReviews.some(r => r.word === item.word)
+            && item.word !== vocabGameCurrentRound?.targetWord);
+        const candidates = fresh.length ? fresh : pool;
+        const targetItem = review || candidates[Math.floor(Math.random() * candidates.length)];
+        const label = item => (dir === 'en2ru' ? item.trans : item.word).trim().toLowerCase();
+        const usedLabels = new Set([label(targetItem)]);
+        const others = pool.filter(item => item.word !== targetItem.word && item.trans !== targetItem.trans);
+        const distractors = [];
+        while (distractors.length < 2 && others.length) {
+            const idx = Math.floor(Math.random() * others.length);
+            const item = others[idx];
+            others[idx] = others[others.length - 1];
+            others.pop();
+            if (usedLabels.has(label(item))) continue;
+            usedLabels.add(label(item));
+            distractors.push(item);
         }
-        const item = review ? review.item : candidates[Math.floor(Math.random() * candidates.length)];
-        trail.seen.add(item.word);
-        const direction = vocabGameMode === 'random' ? (Math.random() < .5 ? 'en2ru' : 'ru2en') : vocabGameMode;
-        const others = trail.pool.filter(candidate => candidate.word !== item.word);
-        const options = [{ text: direction === 'en2ru' ? item.trans : item.word, correct: true }];
-        for (let i = 0; i < 2; i++) {
-            const distractor = others.splice(Math.floor(Math.random() * others.length), 1)[0];
-            options.push({ text: direction === 'en2ru' ? distractor.trans : distractor.word, correct: false });
+
+        const promptText = dir === 'en2ru' ? targetItem.word : targetItem.trans;
+        const promptLangBadge = dir === 'en2ru' ? 'EN → RU' : 'RU → EN';
+        const correctChoiceText = dir === 'en2ru' ? targetItem.trans : targetItem.word;
+
+        const rawChoices = [
+            { text: correctChoiceText, isCorrect: true },
+            ...distractors.map((d) => ({
+                text: dir === 'en2ru' ? d.trans : d.word,
+                isCorrect: false
+            }))
+        ];
+
+        for (let i = rawChoices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = rawChoices[i];
+            rawChoices[i] = rawChoices[j];
+            rawChoices[j] = tmp;
         }
-        for (let i = options.length - 1; i > 0; i--) {
-            const index = Math.floor(Math.random() * (i + 1));
-            [options[i], options[index]] = [options[index], options[i]];
-        }
-        return { item, direction, prompt: direction === 'en2ru' ? item.word : item.trans, options, review: Boolean(review) };
+
+        const correctLane = rawChoices.findIndex((c) => c.isCorrect);
+        const timeLimit = computeVocabGameTimeLimit(stepIdx);
+
+        return {
+            dir,
+            promptText,
+            promptLangBadge: review ? promptLangBadge + ' · Повтор' : promptLangBadge,
+            targetWord: targetItem.word,
+            targetTrans: targetItem.trans,
+            lanes: rawChoices,
+            correctLane,
+            timeLimit
+        };
     }
 
-    function openVocabRunnerIntro(mode) {
+    function restartVocabRunnerGame() {
         stopVocabGameLoop();
         vocabGameActive = false;
-        trail = null;
-        if (['en2ru', 'ru2en', 'random'].includes(mode)) vocabGameMode = mode;
-        renderVocabRunnerGame();
+        vocabGameOver = false;
+        vocabGameFeedback = null;
+        startVocabRunnerGame(vocabGameMode);
     }
+    window.restartVocabRunnerGame = restartVocabRunnerGame;
+    window.startVocabRunnerGame = startVocabRunnerGame;
 
-    function startVocabRunnerGame(mode) {
+    function openVocabRunnerIntro(modeArg) {
         stopVocabGameLoop();
-        if (['en2ru', 'ru2en', 'random'].includes(mode)) vocabGameMode = mode;
-        const secondsInput = document.getElementById('trail-seconds');
-        if (trailPace === 'custom' && secondsInput) {
-            if (!secondsInput.reportValidity()) return;
-            TRAIL_TIMES.custom = secondsInput.valueAsNumber;
+        if (modeArg && ['en2ru', 'ru2en', 'random'].includes(modeArg)) {
+            vocabGameMode = modeArg;
         }
-        const pool = getVocabGamePool();
-        if (pool.length < 3) { openVocabRunnerIntro(); return; }
-        trail = { pool, owner: currentUser, score: 0, correct: 0, streak: 0, bestStreak: 0, lives: 3, turn: 0,
-            seen: new Set(), reviews: [], mistakes: new Map(), feedback: null, paused: false, finished: false, remaining: TRAIL_TIMES[trailPace] };
-        trail.round = buildVocabGameRound();
-        vocabGameActive = true;
-        renderVocabRunnerGame();
-        resumeTrailClock();
-    }
-
-    function restartVocabRunnerGame() { startVocabRunnerGame(vocabGameMode); }
-
-    function setVocabGameMode(mode) {
-        if (!['en2ru', 'ru2en', 'random'].includes(mode) || vocabGameActive) return;
-        vocabGameMode = mode;
+        const savedBest = parseInt(localStorage.getItem('cents_vocab_game_best_' + currentUser) || '0', 10) || 0;
+        vocabGameBestScore = savedBest;
+        vocabGameStarted = false;
+        vocabGameActive = false;
+        vocabGameOver = false;
+        vocabGameFeedback = null;
         renderVocabRunnerGame();
     }
+    window.openVocabRunnerIntro = openVocabRunnerIntro;
 
-    function resumeTrailClock() {
+    function startVocabRunnerGame(modeArg) {
         stopVocabGameLoop();
-        if (!vocabGameActive || !trail || trail.feedback || trail.paused || trailPace === 'calm') return;
+        const resolvedMode = modeArg || vocabGameMode || 'random';
+        if (['en2ru', 'ru2en', 'random'].includes(resolvedMode)) {
+            vocabGameMode = resolvedMode;
+        }
+        const savedBest = parseInt(localStorage.getItem('cents_vocab_game_best_' + currentUser) || '0', 10) || 0;
+        vocabGameBestScore = savedBest;
+        runnerLives = 3;
+        runnerReviews = [];
+        vocabGameStarted = true;
+        vocabGameScore = 0;
+        vocabGameStreak = 0;
+        vocabGameStep = 0;
+        vocabGameLastGain = 0;
+        vocabGameFeedback = null;
+        vocabGameOver = false;
+        vocabGameOverReason = '';
+        vocabGameActive = true;
+
+        vocabGameCurrentRound = buildVocabGameRound(vocabGameStep, vocabGameMode);
+        vocabGameTimeTotal = vocabGameCurrentRound ? vocabGameCurrentRound.timeLimit : 5.0;
+        vocabGameTimeLeft = vocabGameTimeTotal;
+
+        renderVocabRunnerGame();
         vocabGameLastTs = performance.now();
         vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
     }
 
-    function pauseTrail() {
-        if (!vocabGameActive || !trail || trail.feedback || trail.paused) return;
-        trail.remaining = Math.max(0, trail.remaining - (vocabGameLastTs ? (performance.now() - vocabGameLastTs) / 1000 : 0));
+    function setVocabGameMode(modeKey) {
+        if (!['en2ru', 'ru2en', 'random'].includes(modeKey)) return;
+        vocabGameMode = modeKey;
+        if (!vocabGameStarted) {
+            renderVocabRunnerGame();
+            return;
+        }
+        startVocabRunnerGame(modeKey);
+    }
+
+    function finishVocabRunnerGame(reasonStr) {
         stopVocabGameLoop();
-        if (trailPace !== 'calm' && trail.remaining <= 0) { chooseVocabGameLane(-1); return; }
-        trail.paused = true;
+        vocabGameActive = false;
+        vocabGameOver = true;
+        vocabGameOverReason = reasonStr || 'Время вышло!';
+        if (vocabGameScore > vocabGameBestScore) {
+            vocabGameBestScore = vocabGameScore;
+            try { localStorage.setItem('cents_vocab_game_best_' + currentUser, String(vocabGameBestScore)); } catch (e) {}
+        }
         renderVocabRunnerGame();
     }
 
     function chooseVocabGameLane(laneIndex) {
-        if (!vocabGameActive || !trail || trail.feedback || trail.paused || trail.owner !== currentUser) return;
-        const lane = Number(laneIndex);
-        if (!Number.isInteger(lane) || lane < -1 || lane > 2) return;
-        trail.remaining = Math.max(0, trail.remaining - (vocabGameLastTs ? (performance.now() - vocabGameLastTs) / 1000 : 0));
-        stopVocabGameLoop();
-        const timedOut = trailPace !== 'calm' && trail.remaining <= 0;
-        const correct = !timedOut && Boolean(trail.round.options[lane]?.correct);
-        let gain = 0;
-        if (correct) {
-            trail.correct++;
-            trail.streak++;
-            trail.bestStreak = Math.max(trail.bestStreak, trail.streak);
-            gain = 100 + Math.min(4, Math.floor((trail.streak - 1) / 3)) * 25;
-            trail.score += gain;
+        if (!vocabGameActive || vocabGameOver || !vocabGameCurrentRound) return;
+        if (vocabGameFeedback) return;
+
+        const chosenLane = Number(laneIndex);
+        const isHit = chosenLane === vocabGameCurrentRound.correctLane;
+
+        if (isHit) {
+            vocabGameStreak += 1;
+            const ratioLeft = vocabGameTimeTotal > 0 ? Math.max(0, vocabGameTimeLeft / vocabGameTimeTotal) : 0;
+            const gain = computeGeometricPointsGain(vocabGameStreak, ratioLeft);
+            vocabGameScore += gain;
+            vocabGameLastGain = gain;
+            if (vocabGameScore > vocabGameBestScore) {
+                vocabGameBestScore = vocabGameScore;
+                try { localStorage.setItem('cents_vocab_game_best_' + currentUser, String(vocabGameBestScore)); } catch (e) {}
+            }
+            vocabGameFeedback = { laneIdx: chosenLane, isCorrect: true, text: `+${gain}` };
+            renderVocabRunnerGame();
+
+            runnerNextTimer = setTimeout(advanceRunnerRound, 260);
         } else {
-            trail.lives--;
-            trail.streak = 0;
-            trail.mistakes.set(trail.round.item.word, trail.round.item);
-            if (!trail.reviews.some(review => review.item.word === trail.round.item.word)) trail.reviews.push({ item: trail.round.item, due: trail.turn + 3 });
+            missRunnerWord(chosenLane);
         }
-        trail.feedback = { correct, lane, gain, timedOut };
-        renderVocabRunnerGame();
     }
 
-    function finishTrail() {
-        if (!vocabGameActive || !trail) return;
-        stopVocabGameLoop();
-        trail.finished = true;
-        vocabGameActive = false;
-        try { localStorage.setItem(trailBestKey(), String(Math.max(trailBest(), trail.score))); } catch {}
+    function advanceRunnerRound() {
+        if (!vocabGameActive || vocabGameOver || !vocabGameFeedback) return;
+        vocabGameStep++;
+        vocabGameFeedback = null;
+        vocabGameCurrentRound = buildVocabGameRound(vocabGameStep, vocabGameMode);
+        vocabGameTimeTotal = vocabGameCurrentRound.timeLimit;
+        vocabGameTimeLeft = vocabGameTimeTotal;
+        vocabGameLastTs = performance.now();
         renderVocabRunnerGame();
+        if (!vocabGameRafId) vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
     }
 
-    function advanceTrail() {
-        if (!vocabGameActive || !trail?.feedback) return;
-        if (trail.correct >= TRAIL_GOAL || trail.lives <= 0) {
-            finishTrail();
+    function missRunnerWord(laneIdx) {
+        const { targetWord: word, targetTrans: trans } = vocabGameCurrentRound;
+        runnerLives--;
+        vocabGameStreak = 0;
+        vocabGameFeedback = { laneIdx, isCorrect: false, text: '✕' };
+        if (!runnerLives) {
+            finishVocabRunnerGame(word + ' — ' + trans);
             return;
-        } else {
-            trail.turn++;
-            trail.feedback = null;
-            trail.round = buildVocabGameRound();
-            trail.remaining = TRAIL_TIMES[trailPace];
         }
+        runnerReviews.push({ word, trans, due: vocabGameStep + 3 });
+        stopVocabGameLoop();
         renderVocabRunnerGame();
-        resumeTrailClock();
     }
 
-    function tickVocabRunnerGame(now) {
-        vocabGameRafId = null;
-        if (!vocabGameActive || !trail || trail.feedback || trail.paused) return;
-        if (document.hidden || dictionaryViewMode !== 'game' || document.getElementById('view-dictionary')?.classList.contains('hide') || trail.owner !== currentUser) {
-            pauseTrail(); return;
+    function tickVocabRunnerGame(nowTs) {
+        if (!vocabGameActive || vocabGameOver) return;
+        if (!vocabGameLastTs) vocabGameLastTs = nowTs;
+        const dt = Math.min(0.1, Math.max(0, (nowTs - vocabGameLastTs) / 1000));
+        vocabGameLastTs = nowTs;
+
+        if (!vocabGameFeedback) {
+            vocabGameTimeLeft = Math.max(0, vocabGameTimeLeft - dt);
+            const barEl = document.getElementById('vocab-game-timer-bar');
+            const txtEl = document.getElementById('vocab-game-timer-text');
+            const pct = vocabGameTimeTotal > 0 ? Math.max(0, Math.min(100, (vocabGameTimeLeft / vocabGameTimeTotal) * 100)) : 0;
+            if (barEl) barEl.style.width = pct.toFixed(1) + '%';
+            if (txtEl) txtEl.textContent = vocabGameTimeLeft.toFixed(1) + 's';
+
+            if (vocabGameTimeLeft <= 0) {
+                missRunnerWord(-1);
+                return;
+            }
         }
-        trail.remaining = Math.max(0, trail.remaining - (now - vocabGameLastTs) / 1000);
-        vocabGameLastTs = now;
-        const bar = document.getElementById('trail-time-fill');
-        const time = document.getElementById('trail-time');
-        if (bar) bar.style.transform = 'scaleX(' + trail.remaining / TRAIL_TIMES[trailPace] + ')';
-        if (time && time.textContent !== Math.ceil(trail.remaining) + ' s') time.textContent = Math.ceil(trail.remaining) + ' s';
-        if (trail.remaining <= 0) { chooseVocabGameLane(-1); return; }
-        vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
-    }
 
-    function trailLandscape(progress, moving) {
-        const chapter = Math.min(2, Math.floor(progress / 5));
-        return `<div class="trail-scene trail-chapter-${chapter} ${moving ? 'trail-moving' : ''}" aria-hidden="true">
-            <div class="trail-sun"></div><div class="trail-cloud trail-cloud-a"></div><div class="trail-cloud trail-cloud-b"></div>
-            <div class="trail-mountain trail-mountain-back"></div><div class="trail-mountain trail-mountain-front"></div>
-            <div class="trail-hill"></div><div class="trail-road"></div>
-            <div class="trail-traveler" style="left:${12 + progress / TRAIL_GOAL * 73}%"><span class="trail-pack"></span><span class="trail-person"></span></div>
-            <div class="trail-flag"></div><span class="trail-location">${['Долина', 'Горный склон', 'К вершине'][chapter]}</span></div>`;
+        vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
     }
 
     function renderVocabRunnerGame() {
         const stage = document.getElementById('dictionary-game-stage');
         if (!stage) return;
-        const s = trail;
-        let content;
-        if (!s) {
-            content = `<div class="trail-heading"><div><h3>Маршрут слов</h3><p>Доберись до вершины: 15 верных ответов и 3 жизни. Сложные слова встретятся снова.</p></div></div>
-                ${trailLandscape(0, false)}
-                <fieldset class="trail-choice"><legend>Направление перевода</legend><div>${[['en2ru', 'EN → RU'], ['ru2en', 'RU → EN'], ['random', 'В обе стороны']].map(([key, label]) => `<button type="button" class="${key === vocabGameMode ? 'profile-accent-btn' : 'custom-styled-select'}" data-trail-mode="${key}" aria-pressed="${key === vocabGameMode}">${label}</button>`).join('')}</div></fieldset>
-                <fieldset class="trail-choice"><legend>Темп</legend><div>${[['calm', 'Без таймера'], ['steady', '10 секунд'], ['fast', '6 секунд'], ['custom', 'Свой таймер']].map(([key, label]) => `<button type="button" class="${key === trailPace ? 'profile-accent-btn' : 'custom-styled-select'}" data-trail-pace="${key}" aria-pressed="${key === trailPace}">${label}</button>`).join('')}</div></fieldset>
-                ${trailPace === 'custom' ? `<label class="trail-custom-time">Секунд на ответ <input id="trail-seconds" type="number" inputmode="numeric" min="1" step="1" required value="${TRAIL_TIMES.custom}"></label>` : ''}
-                ${getVocabGamePool().length >= 3 ? '<button type="button" data-trail-action="start" class="trail-primary profile-accent-btn">Начать маршрут →</button>' : '<p role="status">Для игры нужны три разных слова с разными переводами.</p>'}`;
-        } else if (s.finished) {
-            content = `<div class="trail-ending"><span class="trail-medal" aria-hidden="true">${s.correct >= TRAIL_GOAL ? '★' : '⚑'}</span><h3>${s.correct >= TRAIL_GOAL ? 'Вершина достигнута!' : 'Маршрут завершён'}</h3><p>${s.correct} / ${TRAIL_GOAL} верных ответов</p></div>
-                <div class="trail-stats"><div><small>Очки</small><strong>${s.score}</strong></div><div><small>Лучшая серия</small><strong>${s.bestStreak}</strong></div><div><small>Рекорд режима</small><strong>${trailBest()}</strong></div></div>
-                ${s.mistakes.size ? `<h4>Слова для повторения</h4><ul class="trail-review-list">${[...s.mistakes.values()].map(item => `<li><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.trans)}</span></li>`).join('')}</ul>` : '<p>Весь маршрут без ошибок!</p>'}
-                <button type="button" data-trail-action="start" class="trail-primary profile-accent-btn">Ещё маршрут</button><button type="button" data-trail-action="intro" class="trail-secondary custom-styled-select">Выбрать темп</button>`;
-        } else {
-            const f = s.feedback;
-            const blocked = Boolean(f || s.paused);
-            content = `<div class="trail-heading"><h3>Маршрут слов</h3><div class="trail-controls"><button type="button" data-trail-action="pause" class="trail-secondary custom-styled-select" ${blocked ? 'disabled' : ''}>Ⅱ Пауза</button><button type="button" data-trail-action="stop" class="trail-secondary custom-styled-select">Завершить игру</button></div></div>
-                <div class="trail-stats"><div><small>Очки</small><strong>${s.score}</strong></div><div><small>Жизни</small><strong class="trail-hearts" aria-label="${s.lives} из 3">${'♥'.repeat(s.lives)}<span aria-hidden="true">${'♡'.repeat(3-s.lives)}</span></strong></div><div><small>Серия</small><strong>${s.streak}<span class="trail-bonus"> +${Math.min(4, Math.floor(s.streak / 3))*25}</span></strong></div></div>
-                ${trailLandscape(s.correct, !blocked)}
-                <div class="trail-progress-label"><span>До вершины</span><strong>${s.correct} / ${TRAIL_GOAL}</strong></div>
-                <div class="trail-progress" role="progressbar" aria-label="До вершины" aria-valuemin="0" aria-valuemax="15" aria-valuenow="${s.correct}"><div style="width:${s.correct / TRAIL_GOAL * 100}%"></div><i></i><i></i></div>
-                ${s.paused ? '<div class="trail-pause"><h4>Можно перевести дух</h4><p>Время остановлено. Продолжай, когда будешь готов.</p><button type="button" data-trail-action="resume" class="trail-primary profile-accent-btn">Продолжить</button></div>' : `
-                <div class="trail-question"><div class="trail-question-label"><span>${s.round.direction === 'en2ru' ? 'EN → RU' : 'RU → EN'}${s.round.review ? ' · Повторение' : ''}</span><span id="trail-time">${trailPace === 'calm' ? 'В своём темпе' : Math.ceil(s.remaining) + ' s'}</span></div><h4 lang="${s.round.direction === 'en2ru' ? 'en' : 'ru'}">${escapeHtml(s.round.prompt)}</h4>${trailPace === 'calm' ? '' : `<div class="trail-time-track"><div id="trail-time-fill" style="transform:scaleX(${s.remaining / TRAIL_TIMES[trailPace]})"></div></div>`}</div>
-                <div class="trail-answers" role="group" aria-label="Выбери перевод">${s.round.options.map((option, index) => `<button type="button" data-trail-answer="${index}" ${blocked ? 'disabled' : ''} class="trail-answer ${f && option.correct ? 'trail-answer-correct' : ''} ${f && !f.correct && f.lane === index ? 'trail-answer-wrong' : ''}"><span class="trail-answer-key" aria-hidden="true">${index+1}</span><span>${escapeHtml(option.text)}</span>${f && option.correct ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div>
-                ${f ? `<div class="trail-feedback ${f.correct ? 'trail-feedback-good' : ''}" role="status"><div><strong>${f.correct ? 'Верно! +' + f.gain : f.timedOut ? 'Время вышло' : 'Запомни эту пару'}</strong><p>${escapeHtml(s.round.item.word)} — ${escapeHtml(s.round.item.trans)}</p>${f.correct && s.correct % 5 === 0 && s.correct < 15 ? '<small>Новый участок маршрута!</small>' : ''}</div><button type="button" data-trail-action="next" class="trail-primary profile-accent-btn">Дальше →</button></div>` : '<p class="trail-keyboard">Клавиши 1–3 или ← ↑ → · P — пауза</p>'}`}`;
+
+        const pool = getVocabGamePool();
+        if (pool.length < 3) {
+            stage.innerHTML = '<div class="card-bg p-8 rounded-3xl text-center border shadow-sm text-xs sm:text-sm sub-text">Для игры нужно минимум 3 слова в словаре.</div>';
+            return;
         }
-        stage.innerHTML = `<section class="word-trail card-bg">${content}</section>`;
-        const secondsInput = stage.querySelector('#trail-seconds');
-        if (secondsInput) secondsInput.oninput = () => {
-            if (secondsInput.validity.valid) TRAIL_TIMES.custom = secondsInput.valueAsNumber;
-        };
-        stage.onclick = event => {
-            const button = event.target.closest('button');
-            if (!button || button.disabled || !stage.contains(button)) return;
-            if (button.dataset.trailMode) setVocabGameMode(button.dataset.trailMode);
-            if (button.dataset.trailPace) { trailPace = button.dataset.trailPace; renderVocabRunnerGame(); }
-            if (button.dataset.trailAnswer !== undefined) chooseVocabGameLane(Number(button.dataset.trailAnswer));
-            switch (button.dataset.trailAction) {
-                case 'start': startVocabRunnerGame(); break;
-                case 'intro': openVocabRunnerIntro(); break;
-                case 'pause': pauseTrail(); break;
-                case 'stop': finishTrail(); break;
-                case 'resume': trail.paused = false; renderVocabRunnerGame(); resumeTrailClock(); break;
-                case 'next': advanceTrail(); break;
+
+        const modeButtonsIntro = [
+            { key: 'en2ru', label: 'EN → RU' },
+            { key: 'ru2en', label: 'RU → EN' },
+            { key: 'random', label: '🔀 Random' }
+        ].map((m) => {
+            const cls = vocabGameMode === m.key
+                ? 'profile-accent-btn px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition'
+                : 'custom-styled-select px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition';
+            return `<button type="button" onclick="setVocabGameMode('${m.key}')" class="${cls}">${m.label}</button>`;
+        }).join('');
+
+        if (!vocabGameStarted) {
+            stage.innerHTML = `
+                <div class="max-w-2xl mx-auto card-bg border rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-6">
+                    <div class="inline-flex items-center gap-2 text-xs font-extrabold px-3.5 py-1 rounded-full profile-tag">
+                        <span>🏃</span>
+                        <span>Word Runner • Рекорд: ${vocabGameBestScore}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Забег по словам</h3>
+                        <p class="text-xs sm:text-sm sub-text max-w-md mx-auto">Выбирай перевод до конца отсчёта. У тебя три жизни. После ошибки рассмотри слово: через два раунда оно вернётся. Серия верных ответов увеличивает очки.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        ${modeButtonsIntro}
+                    </div>
+                    <div class="pt-2">
+                        <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-10 py-4 rounded-full text-base sm:text-lg font-black tracking-wide shadow-lg cursor-pointer inline-flex items-center gap-2.5">
+                            <span>▶</span>
+                            <span>Старт</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        if (!vocabGameCurrentRound) {
+            vocabGameCurrentRound = buildVocabGameRound(0, vocabGameMode);
+            vocabGameTimeTotal = vocabGameCurrentRound ? vocabGameCurrentRound.timeLimit : 5.0;
+            vocabGameTimeLeft = vocabGameTimeTotal;
+        }
+
+        const geomMult = Math.pow(1.22, Math.min(Math.max(0, vocabGameStreak), 18)).toFixed(2);
+
+        const rushDur = Math.max(0.24, 0.72 - Math.min(0.45, vocabGameStreak * 0.025)).toFixed(2) + 's';
+        const pct = vocabGameTimeTotal > 0 ? Math.max(0, Math.min(100, (vocabGameTimeLeft / vocabGameTimeTotal) * 100)) : 0;
+
+        const modeButtons = [
+            { key: 'en2ru', label: 'EN → RU' },
+            { key: 'ru2en', label: 'RU → EN' },
+            { key: 'random', label: '🔀 Random' }
+        ].map((m) => {
+            const cls = vocabGameMode === m.key
+                ? 'profile-accent-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition'
+                : 'custom-styled-select px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition';
+            return `<button type="button" onclick="setVocabGameMode('${m.key}')" class="${cls}">${m.label}</button>`;
+        }).join('');
+
+        const lanesHtml = (vocabGameCurrentRound.lanes || []).map((lane, lIdx) => {
+            let extraCls = '';
+            if (vocabGameFeedback && vocabGameFeedback.laneIdx === lIdx) {
+                extraCls = vocabGameFeedback.isCorrect ? 'is-lane-correct' : 'is-lane-wrong';
             }
-        };
-        if (s) stage.querySelector('[data-trail-action="resume"], [data-trail-action="next"], [data-trail-answer="0"]:not([disabled]), [data-trail-action="start"]:not([disabled])')?.focus({ preventScroll: true });
+            const keyHint = ['← / A', '↑ / W', '→ / D'][lIdx] || '';
+            return `
+                <button type="button" onclick="chooseVocabGameLane(${lIdx})" ${(!vocabGameActive || vocabGameOver || vocabGameFeedback) ? 'disabled' : ''}
+                        class="vocab-lane-gate ${extraCls} card-bg border rounded-2xl p-4 flex flex-col justify-between items-center text-center min-h-[112px] cursor-pointer relative">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full profile-tag">${keyHint}</span>
+                    <span class="text-sm sm:text-base font-extrabold leading-snug my-2">${escapeHtml(lane.text)}</span>
+                    <span class="text-[10px] font-semibold sub-text">Дорожка ${lIdx + 1}</span>
+                </button>
+            `;
+        }).join('');
+
+        const runnerLanePos = vocabGameFeedback ? vocabGameFeedback.laneIdx : 1;
+        const runnerLeftPct = runnerLanePos === 0 ? '16.6%' : (runnerLanePos === 2 ? '83.3%' : '50%');
+
+        const overlayHtml = vocabGameOver ? `
+            <div class="box-content-bg border rounded-2xl p-5 text-center space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-500">Забег окончен</div>
+                <div class="text-sm sm:text-base font-bold">${escapeHtml(vocabGameOverReason)}</div>
+                <div class="text-xs sub-text">Итоговый счёт: <strong class="adaptive-title">${vocabGameScore}</strong> • Серия: <strong class="adaptive-title">${vocabGameStreak}</strong> • Рекорд: <strong class="adaptive-title">${vocabGameBestScore}</strong></div>
+                <button type="button" id="vocab-game-restart-btn" onclick="restartVocabRunnerGame(); event.stopPropagation();" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">↻ Бежать снова</button>
+            </div>
+        ` : (vocabGameFeedback && !vocabGameFeedback.isCorrect ? `
+            <div class="box-content-bg border rounded-2xl p-4 text-center space-y-3" role="status">
+                <p class="font-bold">${escapeHtml(vocabGameCurrentRound.targetWord)} — ${escapeHtml(vocabGameCurrentRound.targetTrans)}</p>
+                <button type="button" id="runner-continue" class="profile-accent-btn px-5 py-2 rounded-full font-bold">Продолжить забег</button>
+            </div>
+        ` : !vocabGameActive ? `
+            <div class="text-center">
+                <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">▶ Старт забега</button>
+            </div>
+        ` : '');
+
+        stage.innerHTML = `
+            <div class="max-w-3xl mx-auto card-bg border rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-1.5">${modeButtons}</div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                        <span class="px-3 py-1 rounded-full profile-tag">Счёт: ${vocabGameScore}</span>
+                        <span class="px-3 py-1 rounded-full box-content-bg border">×${geomMult}</span>
+                        <span class="px-3 py-1 rounded-full box-content-bg border">Жизни: ${runnerLives} / 3</span>
+                        <span class="px-3 py-1 rounded-full box-content-bg border">Рекорд: ${vocabGameBestScore}</span>
+                    </div>
+                </div>
+
+                <!-- Timer Bar -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span class="sub-text">Лимит шага: ${vocabGameTimeTotal.toFixed(2)}s (шаг #${vocabGameStep + 1})</span>
+                        <span id="vocab-game-timer-text" class="tabular-nums accent-tone-text">${vocabGameTimeLeft.toFixed(1)}s</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full box-content-bg border overflow-hidden">
+                        <div id="vocab-game-timer-bar" class="h-full transition-none rounded-full" style="width:${pct.toFixed(1)}%; background-color: var(--accent-color);"></div>
+                    </div>
+                </div>
+
+                <!-- 3-Lane Track with Runner & Prompt Word Below -->
+                <div class="vocab-runner-track ${vocabGameActive && !vocabGameOver ? 'is-running' : ''} border rounded-3xl p-4 sm:p-5 space-y-4" style="--runner-rush-dur:${rushDur};">
+                    <div class="grid grid-cols-3 gap-3 relative">
+                        <div class="vocab-lane-dash pointer-events-none absolute top-0 bottom-0 left-1/3 w-[2px]"></div>
+                        <div class="vocab-lane-dash pointer-events-none absolute top-0 bottom-0 left-2/3 w-[2px]"></div>
+                        ${lanesHtml}
+                    </div>
+
+                    <div class="relative h-12 border-t border-dashed border-gray-300 dark:border-zinc-700 flex items-center">
+                        <div class="vocab-runner-avatar absolute transition-all duration-150 flex items-center gap-1.5" style="left:${runnerLeftPct}; transform: translateX(-50%); --runner-bob-dur:0.35s;">
+                            <span class="text-2xl sm:text-3xl select-none">🏃</span>
+                            ${vocabGameFeedback ? `<span class="text-xs font-black px-2 py-0.5 rounded-full ${vocabGameFeedback.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">${vocabGameFeedback.text}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="box-content-bg border rounded-2xl p-4 text-center space-y-1">
+                        <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full profile-tag">${vocabGameCurrentRound.promptLangBadge}</span>
+                        <div class="text-xl sm:text-2xl font-black tracking-tight">${escapeHtml(vocabGameCurrentRound.promptText)}</div>
+                    </div>
+                </div>
+
+                ${overlayHtml}
+            </div>
+        `;
+        const next = stage.querySelector('#runner-continue');
+        if (next) {
+            next.onclick = advanceRunnerRound;
+            next.focus({ preventScroll: true });
+        }
     }
 
-    window.restartVocabRunnerGame = restartVocabRunnerGame;
-    window.openVocabRunnerIntro = openVocabRunnerIntro;
-    window.startVocabRunnerGame = startVocabRunnerGame;
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTrail(); });
-    window.addEventListener('pagehide', pauseTrail);
-    document.addEventListener('keydown', event => {
-        if (!vocabGameActive || dictionaryViewMode !== 'game' || document.getElementById('view-dictionary')?.classList.contains('hide') || event.repeat) return;
-        if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-        if (event.key.toLowerCase() === 'p' || event.key === 'Escape') { event.preventDefault(); pauseTrail(); return; }
-        const lane = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, a: 0, w: 1, d: 2 }[event.key];
-        if (lane !== undefined) { event.preventDefault(); chooseVocabGameLane(lane); }
+    document.addEventListener('keydown', function (e) {
+        const dictView = document.getElementById('view-dictionary');
+        if (!dictView || dictView.classList.contains('hide') || dictionaryViewMode !== 'game' || !vocabGameActive || vocabGameOver) return;
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+            e.preventDefault();
+            chooseVocabGameLane(0);
+        } else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+            e.preventDefault();
+            chooseVocabGameLane(1);
+        } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+            e.preventDefault();
+            chooseVocabGameLane(2);
+        }
     });
 
     function setDictionaryViewMode(mode) {
@@ -7434,8 +7688,53 @@ function flipCurrentFlashcard() {
         try { sessionStorage.setItem('cents_exact_reload_state_v1', serialized); } catch (e) {}
     }
 
+    function updateMobileNavMenu(tab) {
+        const menu = document.getElementById('mobile-nav-menu');
+        const trigger = document.getElementById('mobile-nav-trigger');
+        const option = menu?.querySelector(`.mobile-nav-option[data-tab="${tab}"]`);
+        if (!menu || !trigger || !option) return;
+        const icon = option.querySelector('span:first-child');
+        const label = option.querySelector('[data-nav-label]');
+        const currentIcon = document.getElementById('mobile-nav-current-icon');
+        const currentLabel = document.getElementById('mobile-nav-current-label');
+        if (currentIcon && icon) currentIcon.textContent = icon.textContent;
+        if (currentLabel && label) currentLabel.textContent = label.textContent;
+        menu.querySelectorAll('.mobile-nav-option').forEach(item => {
+            const active = item === option;
+            item.classList.toggle('is-current', active);
+            item.setAttribute('aria-current', active ? 'page' : 'false');
+        });
+    }
+
+    function closeMobileNavMenu() {
+        const list = document.getElementById('mobile-nav-list');
+        const trigger = document.getElementById('mobile-nav-trigger');
+        if (list) list.classList.add('hide');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleMobileNavMenu() {
+        const list = document.getElementById('mobile-nav-list');
+        const trigger = document.getElementById('mobile-nav-trigger');
+        if (!list || !trigger) return;
+        const opening = list.classList.contains('hide');
+        list.classList.toggle('hide', !opening);
+        trigger.setAttribute('aria-expanded', String(opening));
+    }
+
+    function selectMobileNavTab(tab) {
+        closeMobileNavMenu();
+        switchTab(tab);
+    }
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('#mobile-nav-menu')) closeMobileNavMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMobileNavMenu();
+    });
+
     function switchTab(tab) {
-        if (tab !== 'dictionary') pauseTrail();
         const safeTab = VALID_TABS.includes(tab) ? tab : 'home';
         activeTabName = safeTab;
         practiceBarAnchorTop = null;
@@ -7459,8 +7758,7 @@ function flipCurrentFlashcard() {
             if (activeNavBtn) movePillBubble('main-nav-pill-wrap', 'main-nav-bubble', activeNavBtn, 'pill-btn-selected-accent');
         });
 
-        const mobileSelect = document.getElementById('mobile-nav-select');
-        if (mobileSelect) mobileSelect.value = safeTab;
+        updateMobileNavMenu(safeTab);
 
         document.getElementById('view-home').classList.toggle('hide', safeTab !== 'home');
         document.getElementById('view-tests').classList.toggle('hide', safeTab !== 'tests');
@@ -7523,6 +7821,34 @@ function flipCurrentFlashcard() {
             setStorage('cents_official_history', history);
         }
         startGeneratedTest(idx);
+    }
+
+    let activeExternalMockPdf = null;
+    function showExternalMockPdf(testNumber) {
+        const number = Math.max(1, Math.min(6, Number(testNumber) || 1));
+        const viewer = document.getElementById('external-mock-pdf-viewer');
+        if (!viewer) return;
+        const cards = Array.from(document.querySelectorAll('[data-external-mock-test]'));
+        const isClosingCurrent = activeExternalMockPdf === number && !viewer.classList.contains('hide');
+        if (isClosingCurrent) {
+            viewer.classList.add('hide');
+            viewer.src = 'about:blank';
+            activeExternalMockPdf = null;
+        } else {
+            const month = number === 6 ? '12' : '11';
+            viewer.src = 'https://hakantorun.net/wp-content/uploads/2026/' + month + '/hakantorun-cents-updated-mock-exam-' + number + '.pdf';
+            viewer.title = 'Hakan Torun CEnT-S Mock Test ' + number + ' PDF';
+            viewer.classList.remove('hide');
+            activeExternalMockPdf = number;
+            requestAnimationFrame(() => viewer.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        }
+        cards.forEach((card) => {
+            const cardNumber = Number(card.dataset.externalMockTest);
+            const isActive = !isClosingCurrent && cardNumber === number;
+            card.setAttribute('aria-expanded', String(isActive));
+            const label = card.querySelector('[data-pdf-action-label]');
+            if (label) label.textContent = isActive ? 'Закрыть PDF ×' : 'Открыть PDF ↗';
+        });
     }
 
     function renderTestBlocks() {
@@ -8277,6 +8603,8 @@ function flipCurrentFlashcard() {
 
     (function registerWindowApis() {
         const map = {
+            'toggleMobileNavMenu': toggleMobileNavMenu,
+            'selectMobileNavTab': selectMobileNavTab,
             'toggleTheme': typeof toggleTheme !== 'undefined' ? toggleTheme : undefined,
             'setSiteLanguage': typeof setSiteLanguage !== 'undefined' ? setSiteLanguage : undefined,
             'applySiteLanguage': typeof applySiteLanguage !== 'undefined' ? applySiteLanguage : undefined,
@@ -8340,6 +8668,7 @@ function flipCurrentFlashcard() {
             'deletePhotoTask': typeof deletePhotoTask !== 'undefined' ? deletePhotoTask : undefined,
             'openRawPhotoViewer': typeof openRawPhotoViewer !== 'undefined' ? openRawPhotoViewer : undefined,
             'regenerateCurrentPractice': typeof regenerateCurrentPractice !== 'undefined' ? regenerateCurrentPractice : undefined,
+            'setPracticeSource': typeof setPracticeSource !== 'undefined' ? setPracticeSource : undefined,
             'checkPracticeTask': typeof checkPracticeTask !== 'undefined' ? checkPracticeTask : undefined,
             'resetPracticeTask': typeof resetPracticeTask !== 'undefined' ? resetPracticeTask : undefined,
             'togglePracticeCardCollapse': typeof togglePracticeCardCollapse !== 'undefined' ? togglePracticeCardCollapse : undefined,
@@ -8369,6 +8698,7 @@ function flipCurrentFlashcard() {
             'setTaskHintLevel': typeof setTaskHintLevel !== 'undefined' ? setTaskHintLevel : undefined,
             'filterBookmarksByCategory': typeof filterBookmarksByCategory !== 'undefined' ? filterBookmarksByCategory : undefined,
             'startGeneratedTest': typeof startGeneratedTest !== 'undefined' ? startGeneratedTest : undefined,
+            'showExternalMockPdf': typeof showExternalMockPdf !== 'undefined' ? showExternalMockPdf : undefined,
             'resetExamScore': typeof resetExamScore !== 'undefined' ? resetExamScore : undefined,
             'retakeExamNow': typeof retakeExamNow !== 'undefined' ? retakeExamNow : undefined,
             'toggleExp': typeof toggleExp !== 'undefined' ? toggleExp : undefined,
@@ -8414,3 +8744,4 @@ function flipCurrentFlashcard() {
         bootApp();
     }
 })();
+
