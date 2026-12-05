@@ -550,6 +550,13 @@
 
         const isDark = document.body.classList.contains('dark');
         setTextById('profile-theme-icon', isDark ? '🌙' : '☀️');
+        const headerThemeButton = document.getElementById('theme-toggle-btn');
+        if (headerThemeButton) {
+            const label = { ru: 'Тёмная тема', en: 'Dark theme', it: 'Tema scuro' }[currentUiLang];
+            headerThemeButton.setAttribute('aria-label', label);
+            headerThemeButton.setAttribute('aria-pressed', String(isDark));
+            headerThemeButton.title = label;
+        }
         setTextById('profile-theme-btn-text', isDark ? tUi('themeDarkLabel') : tUi('themeLightLabel'));
 
         document.querySelectorAll('#profile-lang-buttons .ui-lang-btn').forEach((btn) => {
@@ -2331,68 +2338,59 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return map[cat] || 'Practice Task';
     }
 
-    let focusScrollRafPending = false;
+    let focusScrollUpdateTimer = null;
 
     function updateConveyorFocusStates() {
-        focusScrollRafPending = false;
         const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-        // Tighter active band: enters later (around 72% down viewport) and exits earlier (around 24% from top)
-        const bandTop = vh * 0.22;
-        const bandBottom = vh * 0.74;
         const viewportCenter = vh * 0.48;
-
-        // 1. Strictly ONE top-level task card in focus at a time (the one closest to viewport center)
-        const topCards = Array.from(document.querySelectorAll('.focus-stream-card'));
+        const topCards = document.querySelectorAll('.focus-stream-card');
         let closestTop = null;
         let closestTopDist = Infinity;
 
         topCards.forEach((card) => {
-            card.classList.remove('in-focus');
             if (!card.offsetParent && card.offsetHeight === 0) return;
             const rect = card.getBoundingClientRect();
-            const isVisibleOnScreen = rect.bottom > vh * 0.14 && rect.top < vh * 0.86;
-            if (!isVisibleOnScreen) return;
-
-            const cardCenter = rect.top + rect.height * 0.5;
-            const dist = Math.abs(cardCenter - viewportCenter);
-            if (dist < closestTopDist) {
-                closestTopDist = dist;
+            if (rect.bottom <= vh * 0.14 || rect.top >= vh * 0.86) return;
+            const distance = Math.abs(rect.top + rect.height * 0.5 - viewportCenter);
+            if (distance < closestTopDist) {
+                closestTopDist = distance;
                 closestTop = card;
             }
         });
 
-        if (closestTop) {
-            closestTop.classList.add('in-focus');
-        }
+        document.querySelectorAll('.focus-stream-card.in-focus').forEach((card) => {
+            if (card !== closestTop) card.classList.remove('in-focus');
+        });
+        if (closestTop) closestTop.classList.add('in-focus');
 
-        // 2. Nested questions inside Reading passages: each question zooms in/out individually as you scroll through the passage
-        const subCards = Array.from(document.querySelectorAll('.focus-sub-card'));
-        let bestSub = null;
-        let bestSubDist = Infinity;
+        const subCards = document.querySelectorAll('.focus-sub-card');
+        let closestSub = null;
+        let closestSubDist = Infinity;
         subCards.forEach((sub) => {
             if (!sub.offsetParent && sub.offsetHeight === 0) return;
             const rect = sub.getBoundingClientRect();
-            if (rect.bottom > vh * 0.25 && rect.top < vh * 0.72) {
-                const dist = Math.abs((rect.top + rect.height * 0.5) - viewportCenter);
-                if (dist < bestSubDist) {
-                    bestSubDist = dist;
-                    bestSub = sub;
-                }
+            if (rect.bottom <= vh * 0.25 || rect.top >= vh * 0.72) return;
+            const distance = Math.abs(rect.top + rect.height * 0.5 - viewportCenter);
+            if (distance < closestSubDist) {
+                closestSubDist = distance;
+                closestSub = sub;
             }
-            sub.classList.remove('in-focus');
         });
-        if (bestSub) {
-            bestSub.classList.add('in-focus');
-        }
+
+        document.querySelectorAll('.focus-sub-card.in-focus').forEach((sub) => {
+            if (sub !== closestSub) sub.classList.remove('in-focus');
+        });
+        if (closestSub) closestSub.classList.add('in-focus');
     }
 
     function scheduleConveyorUpdate() {
-        if (focusScrollRafPending) return;
-        focusScrollRafPending = true;
-        updatePracticeFloatingSwitcherVisibility();
-        requestAnimationFrame(updateConveyorFocusStates);
+        if (focusScrollUpdateTimer) clearTimeout(focusScrollUpdateTimer);
+        focusScrollUpdateTimer = setTimeout(() => {
+            focusScrollUpdateTimer = null;
+            updatePracticeFloatingSwitcherVisibility();
+            requestAnimationFrame(updateConveyorFocusStates);
+        }, 100);
     }
-
     function togglePracticeFloatingMenu() {
         const menu = document.getElementById('practice-floating-menu');
         if (!menu) return;
@@ -2484,7 +2482,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
         if (!window.__centsConveyorBound) {
             window.__centsConveyorBound = true;
-            window.addEventListener('scroll', () => { updatePracticeFloatingSwitcherVisibility(); syncNavbarExamTimerVisibility(); scheduleConveyorUpdate(); }, { passive: true });
+            window.addEventListener('scroll', () => { syncNavbarExamTimerVisibility(); scheduleConveyorUpdate(); }, { passive: true });
             window.addEventListener('resize', scheduleConveyorUpdate, { passive: true });
         }
         requestAnimationFrame(() => {
@@ -2557,7 +2555,9 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     async function selectFixedProfileAccount(accKey) {
         const k = normalizeTwoAccountKey(accKey);
         const acc = getTwoAccountRecord(k);
+        endExamAttempt();
         currentUser = k;
+        updateCloudSaveNotice();
         localStorage.setItem('cents_current_user', k);
         localStorage.setItem(ACTIVE_SESSION_KEY, k);
         try { sessionStorage.setItem('cents_window_session_active_v1', '1'); } catch (e) {}
@@ -2668,7 +2668,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     const FIREBASE_RTDB_URL = 'https://prep-cent-s-default-rtdb.europe-west1.firebasedatabase.app';
     let isApplyingCloudSync = false;
-    let cloudSyncDebounceTimer = null;
+    const cloudPushTimers = new Map();
+    const cloudPushesInFlight = new Set();
     let cloudPollIntervalId = null;
 
     function getFirebaseBaseUrl() {
@@ -2679,6 +2680,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const k = normalizeTwoAccountKey(userKey || currentUser);
         const rawStore = getUserStore(k);
         const cleanStore = { ...(rawStore && typeof rawStore === 'object' ? rawStore : {}) };
+        delete cleanStore.__pendingPush;
         if (cleanStore.cents_last_view_v1 && typeof cleanStore.cents_last_view_v1 === 'object') {
             const { scrollY, ...restView } = cleanStore.cents_last_view_v1;
             cleanStore.cents_last_view_v1 = restView;
@@ -2728,33 +2730,67 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return true;
     }
 
+    const failedCloudSaves = new Set();
+
+    function updateCloudSaveNotice() {
+        let notice = document.getElementById('cloud-save-notice');
+        const failed = failedCloudSaves.has(normalizeTwoAccountKey(currentUser));
+        if (!notice && !failed) return;
+        if (!notice) {
+            notice = document.createElement('div');
+            notice.id = 'cloud-save-notice';
+            notice.setAttribute('role', 'status');
+            notice.className = 'fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl bg-amber-100 p-3 text-center text-sm text-amber-900 shadow';
+            document.body.appendChild(notice);
+        }
+        notice.hidden = !failed;
+        if (failed) {
+            notice.textContent = currentUiLang === 'en'
+                ? 'Changes are saved on this device. Cloud sync will retry automatically.'
+                : currentUiLang === 'it'
+                    ? 'Modifiche salvate sul dispositivo. La sincronizzazione verrà ritentata automaticamente.'
+                    : 'Изменения сохранены на устройстве. Сайт повторит синхронизацию автоматически.';
+        }
+    }
+
     async function pushAccountToFirebase(userKey) {
         const baseUrl = getFirebaseBaseUrl();
         if (!baseUrl || isApplyingCloudSync) return;
         const k = normalizeTwoAccountKey(userKey || currentUser);
-        const payload = buildAccountCloudSnapshot(k);
+        const pending = getUserStore(k).__pendingPush;
+        if (!pending || cloudPushesInFlight.has(k)) return;
+        cloudPushesInFlight.add(k);
+        let saved = false;
         try {
-            const localStore = getUserStore(k);
-            localStore.__cloudSyncedAt = payload.updatedAt;
-            setUserStore(k, localStore);
-
-            await fetch(`${baseUrl}/accounts/${encodeURIComponent(k)}.json`, {
+            const payload = buildAccountCloudSnapshot(k);
+            const response = await fetch(`${baseUrl}/accounts/${encodeURIComponent(k)}.json`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+            if (!response.ok) throw new Error('Firebase HTTP ' + response.status);
+            const store = getUserStore(k);
+            if (store.__pendingPush === pending) delete store.__pendingPush;
+            store.__cloudSyncedAt = payload.updatedAt;
+            setUserStore(k, store);
+            failedCloudSaves.delete(k);
+            saved = true;
         } catch (err) {
-            console.warn('Firebase push skipped/failed:', err);
+            failedCloudSaves.add(k);
+            console.warn('Firebase save pending:', err);
+        } finally {
+            updateCloudSaveNotice();
+            cloudPushesInFlight.delete(k);
+            if (getUserStore(k).__pendingPush) scheduleFirebasePush(k, saved ? 0 : 20000);
         }
     }
 
-    function scheduleFirebasePush(userKey) {
-        if (isApplyingCloudSync) return;
-        const k = normalizeTwoAccountKey(userKey || currentUser);
-        if (cloudSyncDebounceTimer) clearTimeout(cloudSyncDebounceTimer);
-        cloudSyncDebounceTimer = setTimeout(() => {
+    function scheduleFirebasePush(k, delay = 450) {
+        clearTimeout(cloudPushTimers.get(k));
+        cloudPushTimers.set(k, setTimeout(() => {
+            cloudPushTimers.delete(k);
             pushAccountToFirebase(k);
-        }, 450);
+        }, delay));
     }
 
     async function pullAccountFromFirebase(userKey, refreshUiIfChanged) {
@@ -2762,12 +2798,18 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (!baseUrl) return false;
         const k = normalizeTwoAccountKey(userKey || currentUser);
         try {
+            const before = getUserStore(k);
+            if (before.__pendingPush) {
+                await pushAccountToFirebase(k);
+                return false;
+            }
             const res = await fetch(`${baseUrl}/accounts/${encodeURIComponent(k)}.json`, {
                 cache: 'no-store'
             });
             if (!res.ok) return false;
             const data = await res.json();
-            if (!data) return false;
+            const latest = getUserStore(k);
+            if (!data || latest.__pendingPush || latest.__cloudSyncedAt !== before.__cloudSyncedAt) return false;
             const changed = applyCloudSnapshotToLocal(k, data);
             if (changed && refreshUiIfChanged && k === normalizeTwoAccountKey(currentUser)) {
                 if (activeTabName === 'tests') renderTestBlocks();
@@ -2796,6 +2838,9 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function startLiveFirebasePolling() {
         if (cloudPollIntervalId) clearInterval(cloudPollIntervalId);
+        for (const k of Object.keys(FIXED_TWO_ACCOUNTS)) {
+            if (getUserStore(k).__pendingPush) scheduleFirebasePush(k);
+        }
         pullAccountFromFirebase(currentUser, true);
         cloudPollIntervalId = setInterval(() => {
             pullAccountFromFirebase(currentUser, false);
@@ -2814,9 +2859,12 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     function setStorage(baseKey, data) {
         const store = getUserStore(currentUser);
         store[baseKey] = data;
+        if (!isApplyingCloudSync && baseKey !== 'cents_last_view_v1') {
+            store.__pendingPush = Date.now() + '-' + Math.random();
+        }
         setUserStore(currentUser, store);
         if (!isApplyingCloudSync && baseKey !== 'cents_last_view_v1') {
-            scheduleFirebasePush(currentUser);
+            scheduleFirebasePush(normalizeTwoAccountKey(currentUser));
         }
     }
 
@@ -2944,7 +2992,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (!Array.isArray(questionsList) || !questionsList.length) return '';
         const savedState = getPracticeState();
         return questionsList.map((rawQItem, idx) => {
-            const qItem = camouflageReadingQuestion(rawQItem, true);
+            const qItem = rotateReadingOptions(rawQItem, true);
             const grpName = 'split-pq-' + idx;
             const expId = 'split-exp-' + idx;
             const qIdEsc = String(qItem.id || grpName).split("'").join("\\'");
@@ -2995,7 +3043,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (!Array.isArray(questionsList) || !questionsList.length) return;
         const savedState = getPracticeState();
         questionsList.forEach((rawQItem, idx) => {
-            const qItem = camouflageReadingQuestion(rawQItem, true);
+            const qItem = rotateReadingOptions(rawQItem, true);
             const grpName = 'split-pq-' + idx;
             const entry = qItem && qItem.id ? savedState[qItem.id] : null;
             if (!entry) return;
@@ -3507,34 +3555,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         Physics: 'DB_PHYSICS'
     };
 
-    function balanceAllSubjectOptionsLength(qObj) {
-        if (!qObj || !Array.isArray(qObj.options) || qObj.options.length < 2) return qObj;
-        const ansIdx = typeof qObj.ans === 'number' ? qObj.ans : 0;
-        const opts = qObj.options.map((o) => String(o || '').trim());
-        const correctOpt = opts[ansIdx] || '';
-        const wrongOpts = opts.filter((_, i) => i !== ansIdx);
-        const avgWrongLen = wrongOpts.length
-            ? wrongOpts.reduce((acc, s) => acc + s.length, 0) / wrongOpts.length
-            : correctOpt.length;
-
-        // If the correct option is noticeably longer than distractors (e.g. 10 words vs 2-3 words),
-        // trim parenthetical/explanatory clauses from the correct option so it blends naturally with distractors
-        let balancedOpts = opts.slice();
-        if (correctOpt.length > Math.max(24, avgWrongLen * 1.45)) {
-            let trimmed = correctOpt
-                .replace(/\s*\([^)]*\)/g, '')
-                .replace(/\s*(?:which|that|because|since|thereby|resulting in|leading to|allowing|enabling)\b.+$/i, '')
-                .replace(/[,;–—].+$/, '')
-                .trim();
-            if (trimmed.length >= 4 && trimmed.length < correctOpt.length) {
-                balancedOpts[ansIdx] = trimmed;
-            }
-        }
-        return {
-            ...qObj,
-            q: stripTechnicalQuestionLabels(qObj.q),
-            options: balancedOpts
-        };
+    function cleanQuestionStem(qObj) {
+        return { ...qObj, q: stripTechnicalQuestionLabels(qObj.q) };
     }
 
     const EXTRA_UNIQUE_CENTS_REPLACEMENTS = {
@@ -3785,7 +3807,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             }
             seenStems.add(strictKey);
             if (looseKey.length > 18) seenStems.add(looseKey);
-            uniqueItems.push(balanceAllSubjectOptionsLength({
+            uniqueItems.push(cleanQuestionStem({
                 ...item,
                 id: item.id || ('prac-' + category + '-' + idx),
                 q: cleanStem
@@ -3803,7 +3825,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             if (!seenStems.has(strictCand) && !seenStems.has(looseCand)) {
                 seenStems.add(strictCand);
                 seenStems.add(looseCand);
-                uniqueItems.push(balanceAllSubjectOptionsLength({
+                uniqueItems.push(cleanQuestionStem({
                     ...candidate,
                     id: 'prac-' + category + '-fresh-' + extraCursor,
                     q: cleanCand
@@ -4088,119 +4110,29 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
     }
 
-    function camouflageReadingQuestion(fullQ, isReadingCtx) {
+    function rotateReadingOptions(fullQ, isReadingCtx) {
         if (!fullQ || !Array.isArray(fullQ.options) || fullQ.options.length < 2) return fullQ;
         const isReading = Boolean(isReadingCtx) || fullQ.sectionKey === 'Reading' || Boolean(fullQ.passage);
         if (!isReading) return fullQ;
 
         const origAnsIdx = typeof fullQ.ans === 'number' ? fullQ.ans : 0;
-        const origCorrectText = String(fullQ.options[origAnsIdx] || '').trim();
-        const topicLabel = String(fullQ.title || fullQ.sectionTitle || 'the topic').trim();
-        const qLower = String(fullQ.q || '').toLowerCase();
-
-        // Normalize overly verbose/formulaic correct answers so they don't stand out by length or phrasing
-        let balancedCorrect = origCorrectText;
-        const otherLens = fullQ.options
-            .filter((_, idx) => idx !== origAnsIdx)
-            .map((s) => String(s || '').length);
-        const avgOtherLen = otherLens.length
-            ? Math.round(otherLens.reduce((a, b) => a + b, 0) / otherLens.length)
-            : 65;
-
-        if (balancedCorrect.length > Math.max(76, avgOtherLen * 1.25)) {
-            balancedCorrect = balancedCorrect
-                .replace(/\s+within the discussion of\s+[^.?!]+/i, '')
-                .replace(/\s+described in the text/i, '')
-                .replace(/\s+in «[^»]+»/g, '')
-                .replace(/\s+in the discussion of [^?]+/i, '')
-                .trim();
-        }
-        if (/^it appears within the discussion of/i.test(balancedCorrect)) {
-            balancedCorrect = balancedCorrect.replace(/^it appears within the discussion of/i, 'It serves as a concrete example');
-        }
-
-        const plausibleDistractorPool = (qLower.includes('term') || qLower.includes('function') || qLower.includes('word'))
-            ? [
-                'It introduces a contrast between earlier methods and later refinements',
-                'It marks a shift from general principles to a specific mechanism',
-                'It qualifies a broader claim without overturning its main point',
-                'It groups related observations under a single analytical label'
-            ]
-            : (qLower.includes('cause') || qLower.includes('effect'))
-                ? [
-                    'Observable outcomes occur independently of prior environmental shifts',
-                    'The passage treats short-term variations as the sole driver of stability',
-                    'Earlier conditions reverse their effect when measurement scope changes',
-                    'Secondary factors outweigh the primary mechanism in most cases'
-                ]
-                : (qLower.includes('tone') || qLower.includes('attitude') || qLower.includes('author'))
-                    ? [
-                        'Cautiously skeptical of claims that lack direct empirical comparison',
-                        'Enthusiastically supportive of rapid replacement without further testing',
-                        'Indifferent to practical constraints once theoretical models are formed',
-                        'Dismissive of historical context in favor of isolated observations'
-                    ]
-                    : [
-                        'The text treats this factor as secondary to broader structural conditions',
-                        'A shift in context reverses the pattern suggested by earlier evidence',
-                        'The passage links the claim to narrower conditions than usually assumed',
-                        'Supporting details qualify the point rather than confirming it outright'
-                    ];
-
         const seedStr = String(fullQ.id || fullQ.q || '');
         let seedVal = 0;
         for (let i = 0; i < seedStr.length; i++) {
             seedVal = ((seedVal * 31) + seedStr.charCodeAt(i)) >>> 0;
         }
 
-        const absurdDistractorRegex = /coin flips|never affect any aspect|before any underlying cause|unrelated in science|all options in every|fictional character|space novel|smartphone operating system|cooking recipe|no connection to the subject matter|not mentioned anywhere|random guessing/i;
-
-        const targetLen = Math.max(54, Math.min(86, balancedCorrect.length || 68));
-        const fitToTargetLength = (str, variantIdx) => {
-            let s = String(str || '').trim();
-            if (s.length > targetLen + 14) {
-                s = s.slice(0, targetLen + 8).replace(/\s+\S*$/, '').trim();
-            }
-            const fillers = [
-                ' in the passage',
-                ' in this context',
-                ' across the text',
-                ' as noted here'
-            ];
-            let fIdx = variantIdx;
-            while (s.length < targetLen - 12 && fIdx < fillers.length * 2) {
-                const candidate = s + fillers[fIdx % fillers.length];
-                if (candidate.length <= targetLen + 8) s = candidate;
-                fIdx++;
-            }
-            return s;
-        };
-
-        const builtOptions = fullQ.options.map((optText, idx) => {
-            if (idx === origAnsIdx) {
-                return { text: fitToTargetLength(balancedCorrect, idx), isRight: true };
-            }
-            const rawOpt = String(optText || '').trim();
-            const isAbsurd = absurdDistractorRegex.test(rawOpt);
-            const fallbackAlt = plausibleDistractorPool[(seedVal + idx) % plausibleDistractorPool.length]
-                .replace('{topic}', topicLabel);
-            const chosenRaw = isAbsurd ? fallbackAlt : rawOpt;
-            return { text: fitToTargetLength(chosenRaw, idx + seedVal), isRight: false };
-        });
-
-        const shiftOffset = seedVal % builtOptions.length;
-        const rotated = builtOptions.map((_, idx) => builtOptions[(idx + shiftOffset) % builtOptions.length]);
-        const newAnsIdx = Math.max(0, rotated.findIndex((item) => item.isRight));
-
+        const options = fullQ.options;
+        const shift = seedVal % options.length;
         return {
             ...fullQ,
-            options: rotated.map((item) => item.text),
-            ans: newAnsIdx
+            options: options.map((_, idx) => options[(idx + shift) % options.length]),
+            ans: (origAnsIdx - shift + options.length) % options.length
         };
     }
 
     function normalizePracticeQuestionForDisplay(rawQ, isReadingCtx) {
-        return balanceAllSubjectOptionsLength(camouflageReadingQuestion(rawQ, isReadingCtx));
+        return cleanQuestionStem(rotateReadingOptions(rawQ, isReadingCtx));
     }
 
     function renderSingleTaskBoxHtml(fullQ, groupName, questionNumberLabel, includePassage, savedEntry, opts) {
@@ -4441,7 +4373,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             }
 
             if (qObj.sectionKey === 'Reading' || qObj.passage) {
-                qObj = camouflageReadingQuestion(qObj, true);
+                qObj = rotateReadingOptions(qObj, true);
             }
 
             const groupName = 'prac-random-' + randomStepCounter;
@@ -4887,13 +4819,13 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 const fp = normalizeQuestionStemFingerprint(item && item.q ? item.q : '');
                 const itemKey = String(item && item.id ? item.id : '') + '::' + fp;
                 if (item && item.q && Array.isArray(item.options) && item.options.length >= 2 && !usedKeys.has(itemKey) && (!fp || !usedKeys.has(fp))) {
-                    candidate = balanceAllSubjectOptionsLength({ ...item });
+                    candidate = cleanQuestionStem({ ...item });
                     usedKeys.add(itemKey);
                     if (fp) usedKeys.add(fp);
                     break;
                 }
             }
-            if (!candidate) candidate = balanceAllSubjectOptionsLength({ ...fallbackEntry });
+            if (!candidate) candidate = cleanQuestionStem({ ...fallbackEntry });
 
             const taskType = i % 5;
             const origAns = typeof candidate.ans === 'number' ? candidate.ans : 0;
@@ -4929,7 +4861,51 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return picked;
     }
 
-    function runExamFromSections(titleText, durationMins, sectionsList, testId) {
+    let examAttempt = null;
+    function attemptKey() {
+        return 'cents_exam_attempt_v1_' + currentUser;
+    }
+
+    function saveExamAttempt() {
+        try {
+            sessionStorage.setItem(attemptKey(), JSON.stringify(examAttempt));
+        } catch (err) {
+            console.warn('Exam session could not be saved:', err);
+        }
+    }
+
+    function endExamAttempt() {
+        clearInterval(currentTimer);
+        if (examAttempt) sessionStorage.removeItem(attemptKey());
+        examAttempt = null;
+    }
+
+    function remainingExamSeconds() {
+        return Math.max(0, Math.min(examAttempt.durationMins * 60,
+            Math.ceil((examAttempt.deadline - Date.now()) / 1000)));
+    }
+
+    function tickExamClock() {
+        if (!examAttempt) return;
+        examTime = remainingExamSeconds();
+        updateTimerDisplay();
+        if (examTime === 0) submitExam();
+    }
+
+    function restoreExamAttempt() {
+        let saved;
+        try {
+            saved = JSON.parse(sessionStorage.getItem(attemptKey()));
+        } catch (err) {
+            return;
+        }
+        if (saved && Array.isArray(saved.sections) && saved.sections.length &&
+            Number.isFinite(saved.deadline) && saved.durationMins > 0 && saved.answers) {
+            runExamFromSections(saved.titleText, saved.durationMins, saved.sections, saved.testId, saved);
+        }
+    }
+
+    function runExamFromSections(titleText, durationMins, sectionsList, testId, restored) {
         ['view-home', 'view-tests', 'view-practice', 'view-bookmarks', 'view-dictionary', 'view-exam-results-screen'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hide');
@@ -4946,6 +4922,11 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (!container) return;
         container.innerHTML = '';
         activeExamData = [];
+        durationMins = durationMins || 140;
+        examAttempt = restored || {
+            titleText, durationMins, testId, sections: [], answers: {},
+            deadline: Date.now() + durationMins * 60000
+        };
         let globalQNum = 1;
 
         const isOfficialExam = String(testId || '').toLowerCase().includes('official');
@@ -4955,13 +4936,16 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         (sectionsList || []).forEach((section) => {
             const rawEntries = Array.isArray(section.questions) ? section.questions : [];
             if (rawEntries.length === 0) return;
-            const entries = isOfficialExam
+            const entries = restored || isOfficialExam
                 ? rawEntries
                 : buildDiverseGeneratedSectionQuestions(section, usedExamQuestionKeys);
+            const preparedSection = { key: section.key, title: section.title, questions: [] };
+            if (!restored) examAttempt.sections.push(preparedSection);
             let sectionHtml = `<div class="mt-8 mb-4"><h3 class="text-lg sm:text-xl font-bold">${section.title}</h3></div>`;
             entries.forEach((entry, eIdx) => {
-                let fullQ = balanceAllSubjectOptionsLength(camouflageReadingQuestion({ ...entry, sectionKey: section.key, sectionTitle: section.title }, section.key === 'Reading'));
-                if (fullQ.ans === 0) {
+                let fullQ = { ...entry, sectionKey: section.key, sectionTitle: section.title };
+                if (!restored && !isOfficialExam) fullQ = rotateReadingOptions(fullQ, section.key === 'Reading');
+                if (!restored && !isOfficialExam && fullQ.ans === 0) {
                     if (examConsecutiveACount >= 2) {
                         fullQ = rotateQuestionAnswerAwayFromA(fullQ, globalQNum + eIdx + 1);
                     }
@@ -4969,6 +4953,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 } else {
                     examConsecutiveACount = 0;
                 }
+                if (!restored) preparedSection.questions.push(fullQ);
                 activeExamData.push(fullQ);
                 const qNum = globalQNum++;
                 const safeQ = encodeURIComponent(JSON.stringify(fullQ));
@@ -4979,7 +4964,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 const topicTitle = deriveQuestionTopicTitle(fullQ, section.key);
                 const optionsHtml = (fullQ.options || []).map((opt, i) => `
                     <label class="option-pill-label flex items-center p-3 card-bg border rounded-2xl cursor-pointer hover:opacity-85 adaptive-text text-xs">
-                        <input type="radio" name="q${qNum}" value="${i}" class="w-4 h-4">
+                        <input type="radio" name="q${qNum}" value="${i}" ${examAttempt.answers[qNum] === i ? 'checked' : ''} class="w-4 h-4">
                         <span class="font-bold ml-2.5 mr-2">${String.fromCharCode(65 + i)}.</span>
                         <span>${opt}</span>
                     </label>
@@ -5017,16 +5002,23 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
         clearInterval(currentTimer);
         closeTaskHintPopover();
-        examTime = (durationMins || 140) * 60;
-        updateTimerDisplay();
-        currentTimer = setInterval(() => {
-            examTime--;
-            updateTimerDisplay();
-            if (examTime <= 0) {
-                clearInterval(currentTimer);
-                submitExam();
+        container.onchange = (event) => {
+            const input = event.target;
+            if (!examAttempt || !input.matches('input[type="radio"]') || !/^q\d+$/.test(input.name)) return;
+            if (remainingExamSeconds() === 0) {
+                const previous = examAttempt.answers[input.name.slice(1)];
+                container.querySelectorAll('input[name="' + input.name + '"]').forEach((option) => {
+                    option.checked = Number(option.value) === previous;
+                });
+                tickExamClock();
+                return;
             }
-        }, 1000);
+            examAttempt.answers[input.name.slice(1)] = Number(input.value);
+            saveExamAttempt();
+        };
+        if (!restored) saveExamAttempt();
+        currentTimer = setInterval(tickExamClock, 1000);
+        tickExamClock();
     }
 
     function toggleExp(id) {
@@ -5227,6 +5219,9 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     function submitExam() {
+        if (!examAttempt) return;
+        examTime = remainingExamSeconds();
+        const elapsedMinutes = Math.floor((examAttempt.durationMins * 60 - examTime) / 60);
         clearInterval(currentTimer);
         let rawScore = 0;
         let correctCount = 0;
@@ -5361,6 +5356,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             blank: blankCount
         };
         setStorage('cents_official_history', history);
+        endExamAttempt();
 
         if (activeExamEl) activeExamEl.classList.add('hide');
         syncNavbarExamTimerVisibility();
@@ -5375,7 +5371,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
         if (scoreBox) scoreBox.innerText = centsScoreFormatted + ' / 65';
         if (zoneBox) zoneBox.innerText = zoneName;
-        if (timeBox) timeBox.innerText = tUi('spentTimePrefix') + ' ' + Math.floor((140 * 60 - examTime) / 60) + ' ' + tUi('spentTimeSuffix');
+        if (timeBox) timeBox.innerText = tUi('spentTimePrefix') + ' ' + elapsedMinutes + ' ' + tUi('spentTimeSuffix');
         if (quoteBox) quoteBox.innerText = quoteText;
 
         if (breakdownBox) {
@@ -5681,415 +5677,256 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
 
-    // Interactive 3-Lane Vocabulary Runner Game ("Игра")
-    let vocabGameMode = 'random'; // 'en2ru' | 'ru2en' | 'random'
-    let vocabGameStarted = false;
+    let vocabGameMode = 'random';
     let vocabGameActive = false;
-    let vocabGameOver = false;
-    let vocabGameOverReason = '';
-    let vocabGameScore = 0;
-    let vocabGameBestScore = 0;
-    let vocabGameStreak = 0;
-    let vocabGameStep = 0;
-    let vocabGameCurrentRound = null;
-    let vocabGameTimeLeft = 5.0;
-    let vocabGameTimeTotal = 5.0;
-    let vocabGameLastGain = 0;
-    let vocabGameFeedback = null; // { laneIdx, isCorrect, text }
     let vocabGameRafId = null;
     let vocabGameLastTs = 0;
-
-    function computeVocabGameTimeLimit(stepIdx) {
-        // Starts at 5.00s and shrinks with a smooth diminishing curve so late steps never chop off whole seconds
-        const s = Math.max(0, Number(stepIdx) || 0);
-        const minFloor = 1.45;
-        const maxSpan = 5.0 - minFloor; // 3.55s
-        const decayTau = 14.0;
-        const t = minFloor + maxSpan * Math.exp(-s / decayTau);
-        return Math.round(t * 100) / 100;
-    }
-
-    function computeGeometricPointsGain(streakAfterHit, timeRatioLeft) {
-        // Geometric progression: grows multiplicatively with each consecutive hit + bonus for quick reaction
-        const safeStreak = Math.max(1, streakAfterHit);
-        const geomFactor = Math.pow(1.22, Math.min(safeStreak - 1, 18));
-        const speedBonus = 1 + Math.max(0, Math.min(0.5, (timeRatioLeft || 0) * 0.5));
-        return Math.max(10, Math.round(25 * geomFactor * speedBonus));
-    }
+    let trailPace = 'steady';
+    let trail = null;
+    const TRAIL_GOAL = 15;
+    const TRAIL_TIMES = { calm: 0, steady: 10, fast: 6, custom: 15 };
 
     function stopVocabGameLoop() {
-        if (vocabGameRafId) {
-            cancelAnimationFrame(vocabGameRafId);
-            vocabGameRafId = null;
-        }
+        if (vocabGameRafId !== null) cancelAnimationFrame(vocabGameRafId);
+        vocabGameRafId = null;
         vocabGameLastTs = 0;
     }
 
     function getVocabGamePool() {
-        const pool = getCombinedVocabularyEntries('both');
-        return (pool || []).filter((item) => item && item.word && item.trans);
+        const words = new Set();
+        const translations = new Set();
+        return getCombinedVocabularyEntries('both').filter(item => {
+            const word = String(item.word || '').trim().toLowerCase();
+            const trans = String(item.trans || '').trim().toLowerCase();
+            if (!word || !trans || words.has(word) || translations.has(trans)) return false;
+            words.add(word);
+            translations.add(trans);
+            return true;
+        });
     }
 
-    function buildVocabGameRound(stepIdx, modeOverride) {
+    function trailBestKey() {
+        const paceKey = trailPace === 'custom' ? 'custom_' + TRAIL_TIMES.custom : trailPace;
+        return 'cents_trail_best_v1_' + currentUser + '_' + paceKey + '_' + vocabGameMode;
+    }
+
+    function trailBest() {
+        try { return Number(localStorage.getItem(trailBestKey())) || 0; } catch { return 0; }
+    }
+
+    function buildVocabGameRound() {
+        const dueIndex = trail.reviews.findIndex(review => review.due <= trail.turn);
+        const review = dueIndex < 0 ? null : trail.reviews.splice(dueIndex, 1)[0];
+        let candidates = trail.pool.filter(item => !trail.seen.has(item.word) && !trail.reviews.some(r => r.item.word === item.word));
+        if (!candidates.length) {
+            trail.seen.clear();
+            candidates = trail.pool.filter(item => item.word !== trail.round?.item.word);
+        }
+        const item = review ? review.item : candidates[Math.floor(Math.random() * candidates.length)];
+        trail.seen.add(item.word);
+        const direction = vocabGameMode === 'random' ? (Math.random() < .5 ? 'en2ru' : 'ru2en') : vocabGameMode;
+        const others = trail.pool.filter(candidate => candidate.word !== item.word);
+        const options = [{ text: direction === 'en2ru' ? item.trans : item.word, correct: true }];
+        for (let i = 0; i < 2; i++) {
+            const distractor = others.splice(Math.floor(Math.random() * others.length), 1)[0];
+            options.push({ text: direction === 'en2ru' ? distractor.trans : distractor.word, correct: false });
+        }
+        for (let i = options.length - 1; i > 0; i--) {
+            const index = Math.floor(Math.random() * (i + 1));
+            [options[i], options[index]] = [options[index], options[i]];
+        }
+        return { item, direction, prompt: direction === 'en2ru' ? item.word : item.trans, options, review: Boolean(review) };
+    }
+
+    function openVocabRunnerIntro(mode) {
+        stopVocabGameLoop();
+        vocabGameActive = false;
+        trail = null;
+        if (['en2ru', 'ru2en', 'random'].includes(mode)) vocabGameMode = mode;
+        renderVocabRunnerGame();
+    }
+
+    function startVocabRunnerGame(mode) {
+        stopVocabGameLoop();
+        if (['en2ru', 'ru2en', 'random'].includes(mode)) vocabGameMode = mode;
+        const secondsInput = document.getElementById('trail-seconds');
+        if (trailPace === 'custom' && secondsInput) {
+            if (!secondsInput.reportValidity()) return;
+            TRAIL_TIMES.custom = secondsInput.valueAsNumber;
+        }
         const pool = getVocabGamePool();
-        if (pool.length < 3) return null;
-
-        const chosenMode = (modeOverride || vocabGameMode || 'random');
-        const dir = chosenMode === 'random'
-            ? (Math.random() < 0.5 ? 'en2ru' : 'ru2en')
-            : chosenMode;
-
-        const targetIdx = Math.floor(Math.random() * pool.length);
-        const targetItem = pool[targetIdx];
-
-        const distractors = [];
-        const usedIndices = new Set([targetIdx]);
-        while (distractors.length < 2 && usedIndices.size < pool.length) {
-            const candIdx = Math.floor(Math.random() * pool.length);
-            if (!usedIndices.has(candIdx)) {
-                usedIndices.add(candIdx);
-                distractors.push(pool[candIdx]);
-            }
-        }
-
-        const promptText = dir === 'en2ru' ? targetItem.word : targetItem.trans;
-        const promptLangBadge = dir === 'en2ru' ? 'EN → RU' : 'RU → EN';
-        const correctChoiceText = dir === 'en2ru' ? targetItem.trans : targetItem.word;
-
-        const rawChoices = [
-            { text: correctChoiceText, isCorrect: true },
-            ...distractors.map((d) => ({
-                text: dir === 'en2ru' ? d.trans : d.word,
-                isCorrect: false
-            }))
-        ];
-
-        for (let i = rawChoices.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const tmp = rawChoices[i];
-            rawChoices[i] = rawChoices[j];
-            rawChoices[j] = tmp;
-        }
-
-        const correctLane = rawChoices.findIndex((c) => c.isCorrect);
-        const timeLimit = computeVocabGameTimeLimit(stepIdx);
-
-        return {
-            dir,
-            promptText,
-            promptLangBadge,
-            targetWord: targetItem.word,
-            targetTrans: targetItem.trans,
-            lanes: rawChoices,
-            correctLane,
-            timeLimit
-        };
-    }
-
-    function restartVocabRunnerGame() {
-        stopVocabGameLoop();
-        vocabGameActive = false;
-        vocabGameOver = false;
-        vocabGameFeedback = null;
-        startVocabRunnerGame(vocabGameMode);
-    }
-    window.restartVocabRunnerGame = restartVocabRunnerGame;
-    window.startVocabRunnerGame = startVocabRunnerGame;
-
-    function openVocabRunnerIntro(modeArg) {
-        stopVocabGameLoop();
-        if (modeArg && ['en2ru', 'ru2en', 'random'].includes(modeArg)) {
-            vocabGameMode = modeArg;
-        }
-        const savedBest = parseInt(localStorage.getItem('cents_vocab_game_best_' + currentUser) || '0', 10) || 0;
-        vocabGameBestScore = savedBest;
-        vocabGameStarted = false;
-        vocabGameActive = false;
-        vocabGameOver = false;
-        vocabGameFeedback = null;
-        renderVocabRunnerGame();
-    }
-    window.openVocabRunnerIntro = openVocabRunnerIntro;
-
-    function startVocabRunnerGame(modeArg) {
-        stopVocabGameLoop();
-        const resolvedMode = modeArg || vocabGameMode || 'random';
-        if (['en2ru', 'ru2en', 'random'].includes(resolvedMode)) {
-            vocabGameMode = resolvedMode;
-        }
-        const savedBest = parseInt(localStorage.getItem('cents_vocab_game_best_' + currentUser) || '0', 10) || 0;
-        vocabGameBestScore = savedBest;
-        vocabGameStarted = true;
-        vocabGameScore = 0;
-        vocabGameStreak = 0;
-        vocabGameStep = 0;
-        vocabGameLastGain = 0;
-        vocabGameFeedback = null;
-        vocabGameOver = false;
-        vocabGameOverReason = '';
+        if (pool.length < 3) { openVocabRunnerIntro(); return; }
+        trail = { pool, owner: currentUser, score: 0, correct: 0, streak: 0, bestStreak: 0, lives: 3, turn: 0,
+            seen: new Set(), reviews: [], mistakes: new Map(), feedback: null, paused: false, finished: false, remaining: TRAIL_TIMES[trailPace] };
+        trail.round = buildVocabGameRound();
         vocabGameActive = true;
-
-        vocabGameCurrentRound = buildVocabGameRound(vocabGameStep, vocabGameMode);
-        vocabGameTimeTotal = vocabGameCurrentRound ? vocabGameCurrentRound.timeLimit : 5.0;
-        vocabGameTimeLeft = vocabGameTimeTotal;
-
         renderVocabRunnerGame();
+        resumeTrailClock();
+    }
+
+    function restartVocabRunnerGame() { startVocabRunnerGame(vocabGameMode); }
+
+    function setVocabGameMode(mode) {
+        if (!['en2ru', 'ru2en', 'random'].includes(mode) || vocabGameActive) return;
+        vocabGameMode = mode;
+        renderVocabRunnerGame();
+    }
+
+    function resumeTrailClock() {
+        stopVocabGameLoop();
+        if (!vocabGameActive || !trail || trail.feedback || trail.paused || trailPace === 'calm') return;
         vocabGameLastTs = performance.now();
         vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
     }
 
-    function setVocabGameMode(modeKey) {
-        if (!['en2ru', 'ru2en', 'random'].includes(modeKey)) return;
-        vocabGameMode = modeKey;
-        if (!vocabGameStarted) {
-            renderVocabRunnerGame();
-            return;
-        }
-        startVocabRunnerGame(modeKey);
-    }
-
-    function finishVocabRunnerGame(reasonStr) {
+    function pauseTrail() {
+        if (!vocabGameActive || !trail || trail.feedback || trail.paused) return;
+        trail.remaining = Math.max(0, trail.remaining - (vocabGameLastTs ? (performance.now() - vocabGameLastTs) / 1000 : 0));
         stopVocabGameLoop();
-        vocabGameActive = false;
-        vocabGameOver = true;
-        vocabGameOverReason = reasonStr || 'Время вышло!';
-        if (vocabGameScore > vocabGameBestScore) {
-            vocabGameBestScore = vocabGameScore;
-            try { localStorage.setItem('cents_vocab_game_best_' + currentUser, String(vocabGameBestScore)); } catch (e) {}
-        }
+        if (trailPace !== 'calm' && trail.remaining <= 0) { chooseVocabGameLane(-1); return; }
+        trail.paused = true;
         renderVocabRunnerGame();
     }
 
     function chooseVocabGameLane(laneIndex) {
-        if (!vocabGameActive || vocabGameOver || !vocabGameCurrentRound) return;
-        if (vocabGameFeedback) return;
-
-        const chosenLane = Number(laneIndex);
-        const isHit = chosenLane === vocabGameCurrentRound.correctLane;
-
-        if (isHit) {
-            vocabGameStreak += 1;
-            const ratioLeft = vocabGameTimeTotal > 0 ? Math.max(0, vocabGameTimeLeft / vocabGameTimeTotal) : 0;
-            const gain = computeGeometricPointsGain(vocabGameStreak, ratioLeft);
-            vocabGameScore += gain;
-            vocabGameLastGain = gain;
-            if (vocabGameScore > vocabGameBestScore) {
-                vocabGameBestScore = vocabGameScore;
-                try { localStorage.setItem('cents_vocab_game_best_' + currentUser, String(vocabGameBestScore)); } catch (e) {}
-            }
-            vocabGameFeedback = { laneIdx: chosenLane, isCorrect: true, text: `+${gain}` };
-            renderVocabRunnerGame();
-
-            setTimeout(() => {
-                if (!vocabGameActive || vocabGameOver) return;
-                vocabGameStep += 1;
-                vocabGameFeedback = null;
-                vocabGameCurrentRound = buildVocabGameRound(vocabGameStep, vocabGameMode);
-                vocabGameTimeTotal = vocabGameCurrentRound ? vocabGameCurrentRound.timeLimit : 5.0;
-                vocabGameTimeLeft = vocabGameTimeTotal;
-                vocabGameLastTs = performance.now();
-                renderVocabRunnerGame();
-            }, 260);
+        if (!vocabGameActive || !trail || trail.feedback || trail.paused || trail.owner !== currentUser) return;
+        const lane = Number(laneIndex);
+        if (!Number.isInteger(lane) || lane < -1 || lane > 2) return;
+        trail.remaining = Math.max(0, trail.remaining - (vocabGameLastTs ? (performance.now() - vocabGameLastTs) / 1000 : 0));
+        stopVocabGameLoop();
+        const timedOut = trailPace !== 'calm' && trail.remaining <= 0;
+        const correct = !timedOut && Boolean(trail.round.options[lane]?.correct);
+        let gain = 0;
+        if (correct) {
+            trail.correct++;
+            trail.streak++;
+            trail.bestStreak = Math.max(trail.bestStreak, trail.streak);
+            gain = 100 + Math.min(4, Math.floor((trail.streak - 1) / 3)) * 25;
+            trail.score += gain;
         } else {
-            vocabGameFeedback = { laneIdx: chosenLane, isCorrect: false, text: '✕' };
-            renderVocabRunnerGame();
-            setTimeout(() => {
-                const rightOpt = vocabGameCurrentRound && vocabGameCurrentRound.lanes && vocabGameCurrentRound.lanes[vocabGameCurrentRound.correctLane];
-                const rightLabel = rightOpt ? rightOpt.text : '';
-                finishVocabRunnerGame(`Неверная дорожка! Правильный ответ: ${rightLabel}`);
-            }, 340);
+            trail.lives--;
+            trail.streak = 0;
+            trail.mistakes.set(trail.round.item.word, trail.round.item);
+            if (!trail.reviews.some(review => review.item.word === trail.round.item.word)) trail.reviews.push({ item: trail.round.item, due: trail.turn + 3 });
         }
+        trail.feedback = { correct, lane, gain, timedOut };
+        renderVocabRunnerGame();
     }
 
-    function tickVocabRunnerGame(nowTs) {
-        if (!vocabGameActive || vocabGameOver) return;
-        if (!vocabGameLastTs) vocabGameLastTs = nowTs;
-        const dt = Math.min(0.1, Math.max(0, (nowTs - vocabGameLastTs) / 1000));
-        vocabGameLastTs = nowTs;
+    function finishTrail() {
+        if (!vocabGameActive || !trail) return;
+        stopVocabGameLoop();
+        trail.finished = true;
+        vocabGameActive = false;
+        try { localStorage.setItem(trailBestKey(), String(Math.max(trailBest(), trail.score))); } catch {}
+        renderVocabRunnerGame();
+    }
 
-        if (!vocabGameFeedback) {
-            vocabGameTimeLeft = Math.max(0, vocabGameTimeLeft - dt);
-            const barEl = document.getElementById('vocab-game-timer-bar');
-            const txtEl = document.getElementById('vocab-game-timer-text');
-            const pct = vocabGameTimeTotal > 0 ? Math.max(0, Math.min(100, (vocabGameTimeLeft / vocabGameTimeTotal) * 100)) : 0;
-            if (barEl) barEl.style.width = pct.toFixed(1) + '%';
-            if (txtEl) txtEl.textContent = vocabGameTimeLeft.toFixed(1) + 's';
-
-            if (vocabGameTimeLeft <= 0) {
-                const rightOpt = vocabGameCurrentRound && vocabGameCurrentRound.lanes && vocabGameCurrentRound.lanes[vocabGameCurrentRound.correctLane];
-                const rightLabel = rightOpt ? rightOpt.text : '';
-                finishVocabRunnerGame(`Время вышло! Правильный ответ: ${rightLabel}`);
-                return;
-            }
+    function advanceTrail() {
+        if (!vocabGameActive || !trail?.feedback) return;
+        if (trail.correct >= TRAIL_GOAL || trail.lives <= 0) {
+            finishTrail();
+            return;
+        } else {
+            trail.turn++;
+            trail.feedback = null;
+            trail.round = buildVocabGameRound();
+            trail.remaining = TRAIL_TIMES[trailPace];
         }
+        renderVocabRunnerGame();
+        resumeTrailClock();
+    }
 
+    function tickVocabRunnerGame(now) {
+        vocabGameRafId = null;
+        if (!vocabGameActive || !trail || trail.feedback || trail.paused) return;
+        if (document.hidden || dictionaryViewMode !== 'game' || document.getElementById('view-dictionary')?.classList.contains('hide') || trail.owner !== currentUser) {
+            pauseTrail(); return;
+        }
+        trail.remaining = Math.max(0, trail.remaining - (now - vocabGameLastTs) / 1000);
+        vocabGameLastTs = now;
+        const bar = document.getElementById('trail-time-fill');
+        const time = document.getElementById('trail-time');
+        if (bar) bar.style.transform = 'scaleX(' + trail.remaining / TRAIL_TIMES[trailPace] + ')';
+        if (time && time.textContent !== Math.ceil(trail.remaining) + ' s') time.textContent = Math.ceil(trail.remaining) + ' s';
+        if (trail.remaining <= 0) { chooseVocabGameLane(-1); return; }
         vocabGameRafId = requestAnimationFrame(tickVocabRunnerGame);
+    }
+
+    function trailLandscape(progress, moving) {
+        const chapter = Math.min(2, Math.floor(progress / 5));
+        return `<div class="trail-scene trail-chapter-${chapter} ${moving ? 'trail-moving' : ''}" aria-hidden="true">
+            <div class="trail-sun"></div><div class="trail-cloud trail-cloud-a"></div><div class="trail-cloud trail-cloud-b"></div>
+            <div class="trail-mountain trail-mountain-back"></div><div class="trail-mountain trail-mountain-front"></div>
+            <div class="trail-hill"></div><div class="trail-road"></div>
+            <div class="trail-traveler" style="left:${12 + progress / TRAIL_GOAL * 73}%"><span class="trail-pack"></span><span class="trail-person"></span></div>
+            <div class="trail-flag"></div><span class="trail-location">${['Долина', 'Горный склон', 'К вершине'][chapter]}</span></div>`;
     }
 
     function renderVocabRunnerGame() {
         const stage = document.getElementById('dictionary-game-stage');
         if (!stage) return;
-
-        const pool = getVocabGamePool();
-        if (pool.length < 3) {
-            stage.innerHTML = '<div class="card-bg p-8 rounded-3xl text-center border shadow-sm text-xs sm:text-sm sub-text">Для игры нужно минимум 3 слова в словаре.</div>';
-            return;
+        const s = trail;
+        let content;
+        if (!s) {
+            content = `<div class="trail-heading"><div><h3>Маршрут слов</h3><p>Доберись до вершины: 15 верных ответов и 3 жизни. Сложные слова встретятся снова.</p></div></div>
+                ${trailLandscape(0, false)}
+                <fieldset class="trail-choice"><legend>Направление перевода</legend><div>${[['en2ru', 'EN → RU'], ['ru2en', 'RU → EN'], ['random', 'В обе стороны']].map(([key, label]) => `<button type="button" class="${key === vocabGameMode ? 'profile-accent-btn' : 'custom-styled-select'}" data-trail-mode="${key}" aria-pressed="${key === vocabGameMode}">${label}</button>`).join('')}</div></fieldset>
+                <fieldset class="trail-choice"><legend>Темп</legend><div>${[['calm', 'Без таймера'], ['steady', '10 секунд'], ['fast', '6 секунд'], ['custom', 'Свой таймер']].map(([key, label]) => `<button type="button" class="${key === trailPace ? 'profile-accent-btn' : 'custom-styled-select'}" data-trail-pace="${key}" aria-pressed="${key === trailPace}">${label}</button>`).join('')}</div></fieldset>
+                ${trailPace === 'custom' ? `<label class="trail-custom-time">Секунд на ответ <input id="trail-seconds" type="number" inputmode="numeric" min="1" step="1" required value="${TRAIL_TIMES.custom}"></label>` : ''}
+                ${getVocabGamePool().length >= 3 ? '<button type="button" data-trail-action="start" class="trail-primary profile-accent-btn">Начать маршрут →</button>' : '<p role="status">Для игры нужны три разных слова с разными переводами.</p>'}`;
+        } else if (s.finished) {
+            content = `<div class="trail-ending"><span class="trail-medal" aria-hidden="true">${s.correct >= TRAIL_GOAL ? '★' : '⚑'}</span><h3>${s.correct >= TRAIL_GOAL ? 'Вершина достигнута!' : 'Маршрут завершён'}</h3><p>${s.correct} / ${TRAIL_GOAL} верных ответов</p></div>
+                <div class="trail-stats"><div><small>Очки</small><strong>${s.score}</strong></div><div><small>Лучшая серия</small><strong>${s.bestStreak}</strong></div><div><small>Рекорд режима</small><strong>${trailBest()}</strong></div></div>
+                ${s.mistakes.size ? `<h4>Слова для повторения</h4><ul class="trail-review-list">${[...s.mistakes.values()].map(item => `<li><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.trans)}</span></li>`).join('')}</ul>` : '<p>Весь маршрут без ошибок!</p>'}
+                <button type="button" data-trail-action="start" class="trail-primary profile-accent-btn">Ещё маршрут</button><button type="button" data-trail-action="intro" class="trail-secondary custom-styled-select">Выбрать темп</button>`;
+        } else {
+            const f = s.feedback;
+            const blocked = Boolean(f || s.paused);
+            content = `<div class="trail-heading"><h3>Маршрут слов</h3><div class="trail-controls"><button type="button" data-trail-action="pause" class="trail-secondary custom-styled-select" ${blocked ? 'disabled' : ''}>Ⅱ Пауза</button><button type="button" data-trail-action="stop" class="trail-secondary custom-styled-select">Завершить игру</button></div></div>
+                <div class="trail-stats"><div><small>Очки</small><strong>${s.score}</strong></div><div><small>Жизни</small><strong class="trail-hearts" aria-label="${s.lives} из 3">${'♥'.repeat(s.lives)}<span aria-hidden="true">${'♡'.repeat(3-s.lives)}</span></strong></div><div><small>Серия</small><strong>${s.streak}<span class="trail-bonus"> +${Math.min(4, Math.floor(s.streak / 3))*25}</span></strong></div></div>
+                ${trailLandscape(s.correct, !blocked)}
+                <div class="trail-progress-label"><span>До вершины</span><strong>${s.correct} / ${TRAIL_GOAL}</strong></div>
+                <div class="trail-progress" role="progressbar" aria-label="До вершины" aria-valuemin="0" aria-valuemax="15" aria-valuenow="${s.correct}"><div style="width:${s.correct / TRAIL_GOAL * 100}%"></div><i></i><i></i></div>
+                ${s.paused ? '<div class="trail-pause"><h4>Можно перевести дух</h4><p>Время остановлено. Продолжай, когда будешь готов.</p><button type="button" data-trail-action="resume" class="trail-primary profile-accent-btn">Продолжить</button></div>' : `
+                <div class="trail-question"><div class="trail-question-label"><span>${s.round.direction === 'en2ru' ? 'EN → RU' : 'RU → EN'}${s.round.review ? ' · Повторение' : ''}</span><span id="trail-time">${trailPace === 'calm' ? 'В своём темпе' : Math.ceil(s.remaining) + ' s'}</span></div><h4 lang="${s.round.direction === 'en2ru' ? 'en' : 'ru'}">${escapeHtml(s.round.prompt)}</h4>${trailPace === 'calm' ? '' : `<div class="trail-time-track"><div id="trail-time-fill" style="transform:scaleX(${s.remaining / TRAIL_TIMES[trailPace]})"></div></div>`}</div>
+                <div class="trail-answers" role="group" aria-label="Выбери перевод">${s.round.options.map((option, index) => `<button type="button" data-trail-answer="${index}" ${blocked ? 'disabled' : ''} class="trail-answer ${f && option.correct ? 'trail-answer-correct' : ''} ${f && !f.correct && f.lane === index ? 'trail-answer-wrong' : ''}"><span class="trail-answer-key" aria-hidden="true">${index+1}</span><span>${escapeHtml(option.text)}</span>${f && option.correct ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div>
+                ${f ? `<div class="trail-feedback ${f.correct ? 'trail-feedback-good' : ''}" role="status"><div><strong>${f.correct ? 'Верно! +' + f.gain : f.timedOut ? 'Время вышло' : 'Запомни эту пару'}</strong><p>${escapeHtml(s.round.item.word)} — ${escapeHtml(s.round.item.trans)}</p>${f.correct && s.correct % 5 === 0 && s.correct < 15 ? '<small>Новый участок маршрута!</small>' : ''}</div><button type="button" data-trail-action="next" class="trail-primary profile-accent-btn">Дальше →</button></div>` : '<p class="trail-keyboard">Клавиши 1–3 или ← ↑ → · P — пауза</p>'}`}`;
         }
-
-        const modeButtonsIntro = [
-            { key: 'en2ru', label: 'EN → RU' },
-            { key: 'ru2en', label: 'RU → EN' },
-            { key: 'random', label: '🔀 Random' }
-        ].map((m) => {
-            const cls = vocabGameMode === m.key
-                ? 'profile-accent-btn px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition'
-                : 'custom-styled-select px-4 py-2 rounded-full text-xs font-bold cursor-pointer transition';
-            return `<button type="button" onclick="setVocabGameMode('${m.key}')" class="${cls}">${m.label}</button>`;
-        }).join('');
-
-        if (!vocabGameStarted) {
-            stage.innerHTML = `
-                <div class="max-w-2xl mx-auto card-bg border rounded-3xl p-8 sm:p-12 shadow-sm text-center space-y-6">
-                    <div class="inline-flex items-center gap-2 text-xs font-extrabold px-3.5 py-1 rounded-full profile-tag">
-                        <span>🏃</span>
-                        <span>Word Runner • Рекорд: ${vocabGameBestScore}</span>
-                    </div>
-                    <div class="space-y-2">
-                        <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Забег по словам</h3>
-                        <p class="text-xs sm:text-sm sub-text max-w-md mx-auto">Выбирай дорожку с правильным переводом на скорость. С каждым верным ответом множитель растёт в геометрической прогрессии.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        ${modeButtonsIntro}
-                    </div>
-                    <div class="pt-2">
-                        <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-10 py-4 rounded-full text-base sm:text-lg font-black tracking-wide shadow-lg cursor-pointer inline-flex items-center gap-2.5">
-                            <span>▶</span>
-                            <span>Старт</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        if (!vocabGameCurrentRound) {
-            vocabGameCurrentRound = buildVocabGameRound(0, vocabGameMode);
-            vocabGameTimeTotal = vocabGameCurrentRound ? vocabGameCurrentRound.timeLimit : 5.0;
-            vocabGameTimeLeft = vocabGameTimeTotal;
-        }
-
-        const geomMult = Math.pow(1.22, Math.min(Math.max(0, vocabGameStreak), 18)).toFixed(2);
-        const speedKmh = (14 + Math.min(28, vocabGameStreak * 0.9)).toFixed(1);
-        const rushDur = Math.max(0.24, 0.72 - Math.min(0.45, vocabGameStreak * 0.025)).toFixed(2) + 's';
-        const pct = vocabGameTimeTotal > 0 ? Math.max(0, Math.min(100, (vocabGameTimeLeft / vocabGameTimeTotal) * 100)) : 0;
-
-        const modeButtons = [
-            { key: 'en2ru', label: 'EN → RU' },
-            { key: 'ru2en', label: 'RU → EN' },
-            { key: 'random', label: '🔀 Random' }
-        ].map((m) => {
-            const cls = vocabGameMode === m.key
-                ? 'profile-accent-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition'
-                : 'custom-styled-select px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition';
-            return `<button type="button" onclick="setVocabGameMode('${m.key}')" class="${cls}">${m.label}</button>`;
-        }).join('');
-
-        const lanesHtml = (vocabGameCurrentRound.lanes || []).map((lane, lIdx) => {
-            let extraCls = '';
-            if (vocabGameFeedback && vocabGameFeedback.laneIdx === lIdx) {
-                extraCls = vocabGameFeedback.isCorrect ? 'is-lane-correct' : 'is-lane-wrong';
+        stage.innerHTML = `<section class="word-trail card-bg">${content}</section>`;
+        const secondsInput = stage.querySelector('#trail-seconds');
+        if (secondsInput) secondsInput.oninput = () => {
+            if (secondsInput.validity.valid) TRAIL_TIMES.custom = secondsInput.valueAsNumber;
+        };
+        stage.onclick = event => {
+            const button = event.target.closest('button');
+            if (!button || button.disabled || !stage.contains(button)) return;
+            if (button.dataset.trailMode) setVocabGameMode(button.dataset.trailMode);
+            if (button.dataset.trailPace) { trailPace = button.dataset.trailPace; renderVocabRunnerGame(); }
+            if (button.dataset.trailAnswer !== undefined) chooseVocabGameLane(Number(button.dataset.trailAnswer));
+            switch (button.dataset.trailAction) {
+                case 'start': startVocabRunnerGame(); break;
+                case 'intro': openVocabRunnerIntro(); break;
+                case 'pause': pauseTrail(); break;
+                case 'stop': finishTrail(); break;
+                case 'resume': trail.paused = false; renderVocabRunnerGame(); resumeTrailClock(); break;
+                case 'next': advanceTrail(); break;
             }
-            const keyHint = ['← / A', '↑ / W', '→ / D'][lIdx] || '';
-            return `
-                <button type="button" onclick="chooseVocabGameLane(${lIdx})" ${(!vocabGameActive || vocabGameOver) ? 'disabled' : ''}
-                        class="vocab-lane-gate ${extraCls} card-bg border rounded-2xl p-4 flex flex-col justify-between items-center text-center min-h-[112px] cursor-pointer relative">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full profile-tag">${keyHint}</span>
-                    <span class="text-sm sm:text-base font-extrabold leading-snug my-2">${escapeHtml(lane.text)}</span>
-                    <span class="text-[10px] font-semibold sub-text">Дорожка ${lIdx + 1}</span>
-                </button>
-            `;
-        }).join('');
-
-        const runnerLanePos = vocabGameFeedback ? vocabGameFeedback.laneIdx : 1;
-        const runnerLeftPct = runnerLanePos === 0 ? '16.6%' : (runnerLanePos === 2 ? '83.3%' : '50%');
-
-        const overlayHtml = vocabGameOver ? `
-            <div class="box-content-bg border rounded-2xl p-5 text-center space-y-3">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-500">Забег окончен</div>
-                <div class="text-sm sm:text-base font-bold">${escapeHtml(vocabGameOverReason)}</div>
-                <div class="text-xs sub-text">Итоговый счёт: <strong class="adaptive-title">${vocabGameScore}</strong> • Серия: <strong class="adaptive-title">${vocabGameStreak}</strong> • Рекорд: <strong class="adaptive-title">${vocabGameBestScore}</strong></div>
-                <button type="button" id="vocab-game-restart-btn" onclick="restartVocabRunnerGame(); event.stopPropagation();" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">↻ Бежать снова</button>
-            </div>
-        ` : (!vocabGameActive ? `
-            <div class="text-center">
-                <button type="button" onclick="startVocabRunnerGame()" class="profile-accent-btn px-6 py-2.5 rounded-full text-xs font-extrabold cursor-pointer">▶ Старт забега</button>
-            </div>
-        ` : '');
-
-        stage.innerHTML = `
-            <div class="max-w-3xl mx-auto card-bg border rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-1.5">${modeButtons}</div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                        <span class="px-3 py-1 rounded-full profile-tag">Счёт: ${vocabGameScore}</span>
-                        <span class="px-3 py-1 rounded-full box-content-bg border">×${geomMult}</span>
-                        <span class="px-3 py-1 rounded-full box-content-bg border">${speedKmh} км/ч</span>
-                        <span class="px-3 py-1 rounded-full box-content-bg border">Рекорд: ${vocabGameBestScore}</span>
-                    </div>
-                </div>
-
-                <!-- Timer Bar -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span class="sub-text">Лимит шага: ${vocabGameTimeTotal.toFixed(2)}s (шаг #${vocabGameStep + 1})</span>
-                        <span id="vocab-game-timer-text" class="tabular-nums accent-tone-text">${vocabGameTimeLeft.toFixed(1)}s</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full box-content-bg border overflow-hidden">
-                        <div id="vocab-game-timer-bar" class="h-full transition-none rounded-full" style="width:${pct.toFixed(1)}%; background-color: var(--accent-color);"></div>
-                    </div>
-                </div>
-
-                <!-- 3-Lane Track with Runner & Prompt Word Below -->
-                <div class="vocab-runner-track ${vocabGameActive && !vocabGameOver ? 'is-running' : ''} border rounded-3xl p-4 sm:p-5 space-y-4" style="--runner-rush-dur:${rushDur};">
-                    <div class="grid grid-cols-3 gap-3 relative">
-                        <div class="vocab-lane-dash pointer-events-none absolute top-0 bottom-0 left-1/3 w-[2px]"></div>
-                        <div class="vocab-lane-dash pointer-events-none absolute top-0 bottom-0 left-2/3 w-[2px]"></div>
-                        ${lanesHtml}
-                    </div>
-
-                    <div class="relative h-12 border-t border-dashed border-gray-300 dark:border-zinc-700 flex items-center">
-                        <div class="vocab-runner-avatar absolute transition-all duration-150 flex items-center gap-1.5" style="left:${runnerLeftPct}; transform: translateX(-50%); --runner-bob-dur:0.35s;">
-                            <span class="text-2xl sm:text-3xl select-none">🏃</span>
-                            ${vocabGameFeedback ? `<span class="text-xs font-black px-2 py-0.5 rounded-full ${vocabGameFeedback.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">${vocabGameFeedback.text}</span>` : ''}
-                        </div>
-                    </div>
-
-                    <div class="box-content-bg border rounded-2xl p-4 text-center space-y-1">
-                        <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full profile-tag">${vocabGameCurrentRound.promptLangBadge}</span>
-                        <div class="text-xl sm:text-2xl font-black tracking-tight">${escapeHtml(vocabGameCurrentRound.promptText)}</div>
-                    </div>
-                </div>
-
-                ${overlayHtml}
-            </div>
-        `;
+        };
+        if (s) stage.querySelector('[data-trail-action="resume"], [data-trail-action="next"], [data-trail-answer="0"]:not([disabled]), [data-trail-action="start"]:not([disabled])')?.focus({ preventScroll: true });
     }
 
-    document.addEventListener('keydown', function (e) {
-        const dictView = document.getElementById('view-dictionary');
-        if (!dictView || dictView.classList.contains('hide') || dictionaryViewMode !== 'game' || !vocabGameActive || vocabGameOver) return;
-        const activeTag = document.activeElement && document.activeElement.tagName;
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
-        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
-            e.preventDefault();
-            chooseVocabGameLane(0);
-        } else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
-            e.preventDefault();
-            chooseVocabGameLane(1);
-        } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
-            e.preventDefault();
-            chooseVocabGameLane(2);
-        }
+    window.restartVocabRunnerGame = restartVocabRunnerGame;
+    window.openVocabRunnerIntro = openVocabRunnerIntro;
+    window.startVocabRunnerGame = startVocabRunnerGame;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTrail(); });
+    window.addEventListener('pagehide', pauseTrail);
+    document.addEventListener('keydown', event => {
+        if (!vocabGameActive || dictionaryViewMode !== 'game' || document.getElementById('view-dictionary')?.classList.contains('hide') || event.repeat) return;
+        if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+        if (event.key.toLowerCase() === 'p' || event.key === 'Escape') { event.preventDefault(); pauseTrail(); return; }
+        const lane = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, a: 0, w: 1, d: 2 }[event.key];
+        if (lane !== undefined) { event.preventDefault(); chooseVocabGameLane(lane); }
     });
 
     function setDictionaryViewMode(mode) {
@@ -7598,11 +7435,12 @@ function flipCurrentFlashcard() {
     }
 
     function switchTab(tab) {
+        if (tab !== 'dictionary') pauseTrail();
         const safeTab = VALID_TABS.includes(tab) ? tab : 'home';
         activeTabName = safeTab;
         practiceBarAnchorTop = null;
         syncPracticeBarFollowState();
-        clearInterval(currentTimer);
+        endExamAttempt();
 
         const navMap = {
             home: 'nav-home-pc',
@@ -8268,23 +8106,6 @@ function flipCurrentFlashcard() {
         try {
         applyTheme(currentTheme);
         applySiteLanguage(currentUiLang);
-        if (!localStorage.getItem('cents_clean_deploy_v1')) {
-            try {
-                localStorage.removeItem(ACCOUNTS_REGISTRY_KEY);
-                localStorage.removeItem(ACTIVE_SESSION_KEY);
-                localStorage.removeItem('cents_current_user');
-                Object.keys(localStorage).forEach((k) => {
-                    if (k.startsWith('acc_') || k.startsWith('cents_')) {
-                        localStorage.removeItem(k);
-                    }
-                });
-                if (typeof indexedDB !== 'undefined') {
-                    indexedDB.deleteDatabase('cents_raw_photo_tasks_db');
-                }
-                localStorage.setItem('cents_clean_deploy_v1', '1');
-            } catch (e) {}
-        }
-
         const rawSession = localStorage.getItem(ACTIVE_SESSION_KEY) || localStorage.getItem('cents_current_user');
         const hasSavedAccount = Boolean(rawSession);
         const activeAcc = hasSavedAccount ? getTwoAccountRecord(rawSession) : FIXED_TWO_ACCOUNTS.dima;
@@ -8443,6 +8264,11 @@ function flipCurrentFlashcard() {
                 if (tip) tip.classList.add('hide');
             }
         });
+        if (hasSavedAccount) restoreExamAttempt();
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) tickExamClock();
+        });
+        window.addEventListener('pageshow', tickExamClock);
         startLiveFirebasePolling();
         } catch (err) {
             console.error('initSimulatorApp error:', err);

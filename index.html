@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CEnT-S Simulator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="tailwind.js"></script>
     <script>window.tailwind = window.tailwind || {}; window.tailwind.config = { darkMode: 'class' };</script>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -49,6 +49,7 @@
                     </select>
                 </div>
 
+                <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="custom-styled-select rounded-full flex-shrink-0" style="width:40px;height:40px;padding:0" aria-label="Тёмная тема" aria-pressed="false" title="Тёмная тема">☀️</button>
                 <div id="navbar-exam-timer-pill" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Наверх к шапке экзамена"
                      class="hide inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold tabular-nums profile-tag cursor-pointer shadow-sm transition-all duration-200 flex-shrink-0">
                     <span>⏱</span>
