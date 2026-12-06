@@ -766,14 +766,11 @@ body.dark {
     background-attachment: fixed;
 }
 
-/* Keep the practice workspace visually layered while retaining a static,
-   inexpensive gradient field instead of per-frame background motion. */
+/* Let the practice view use the site's single background layer. A full-height
+   gradient here scales with the long practice page and can create visible
+   bands while scrolling on some displays. */
 #view-practice:not(.hide) {
-    background-image:
-        radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--accent-color) 10%, transparent), transparent 52%),
-        radial-gradient(ellipse at 92% 42%, color-mix(in srgb, var(--accent-companion, var(--accent-color)) 8%, transparent), transparent 48%);
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+    background: transparent;
 }
 
 #view-practice:not(.hide) #practice-active-bar:not(.hide),
