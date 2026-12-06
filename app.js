@@ -8523,7 +8523,6 @@ function flipCurrentFlashcard() {
             ? savedAccountTheme
             : (currentTheme === 'dark' ? 'dark' : 'light');
         localStorage.setItem('cents_theme', currentTheme);
-        if (savedAccountTheme !== currentTheme) setStorage('cents_theme', currentTheme);
         applyTheme(currentTheme);
 
         updateTwoAccountNavbarUi();
