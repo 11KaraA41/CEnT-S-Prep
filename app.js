@@ -2595,6 +2595,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const acc = getTwoAccountRecord(k);
         endExamAttempt();
         currentUser = k;
+        const accountTheme = getUserStore(k).cents_theme;
+        currentTheme = accountTheme === 'dark' || accountTheme === 'light' ? accountTheme : 'light';
+        localStorage.setItem('cents_theme', currentTheme);
+        applyTheme(currentTheme);
         updateCloudSaveNotice();
         localStorage.setItem('cents_current_user', k);
         localStorage.setItem(ACTIVE_SESSION_KEY, k);
@@ -2758,6 +2762,13 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 __cloudSyncedAt: Math.max(remoteUpdatedAt || Date.now(), localUpdatedAt)
             };
             setUserStore(k, mergedStore);
+            if (k === normalizeTwoAccountKey(currentUser)
+                && (mergedStore.cents_theme === 'dark' || mergedStore.cents_theme === 'light')
+                && mergedStore.cents_theme !== currentTheme) {
+                currentTheme = mergedStore.cents_theme;
+                localStorage.setItem('cents_theme', currentTheme);
+                applyTheme(currentTheme);
+            }
             const activeHex = mergedStore.cents_custom_accent_hex;
             if (activeHex && k === normalizeTwoAccountKey(currentUser)) {
                 applyCustomAccentToBody(activeHex);
@@ -3357,6 +3368,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     function toggleTheme() {
         currentTheme = currentTheme === 'light' ? 'dark' : 'light';
         localStorage.setItem('cents_theme', currentTheme);
+        setStorage('cents_theme', currentTheme);
         applyTheme(currentTheme);
         applySiteLanguage(currentUiLang);
         applyProfileAccent(currentUser);
@@ -8496,7 +8508,6 @@ function flipCurrentFlashcard() {
 
     function initSimulatorApp() {
         try {
-        applyTheme(currentTheme);
         applySiteLanguage(currentUiLang);
         const rawSession = localStorage.getItem(ACTIVE_SESSION_KEY) || localStorage.getItem('cents_current_user');
         const hasSavedAccount = Boolean(rawSession);
@@ -8506,6 +8517,14 @@ function flipCurrentFlashcard() {
             localStorage.setItem('cents_current_user', currentUser);
             localStorage.setItem(ACTIVE_SESSION_KEY, currentUser);
         }
+
+        const savedAccountTheme = getUserStore(currentUser).cents_theme;
+        currentTheme = savedAccountTheme === 'dark' || savedAccountTheme === 'light'
+            ? savedAccountTheme
+            : (currentTheme === 'dark' ? 'dark' : 'light');
+        localStorage.setItem('cents_theme', currentTheme);
+        if (savedAccountTheme !== currentTheme) setStorage('cents_theme', currentTheme);
+        applyTheme(currentTheme);
 
         updateTwoAccountNavbarUi();
         applyProfileAccent(activeAcc);
