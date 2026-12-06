@@ -130,6 +130,8 @@
             dictSummaryBoth: 'Вместе (без дублей): {0} слов (своих: {1}, акцента: {2})',
             exitExam: '← Exit Exam',
             timeRemaining: 'Time Remaining',
+            finishExamEarly: 'Finish early',
+            finishExamConfirm: 'Finish this test now and see your score? Unanswered questions will count as blank.',
             submitExam: 'Submit & Score Exam',
             resultsTitle: 'Результаты экзамена',
             spentTimePrefix: 'Потрачено времени:',
@@ -268,6 +270,8 @@
             dictSummaryBoth: 'Combined (no duplicates): {0} words (mine: {1}, accent: {2})',
             exitExam: '← Exit Exam',
             timeRemaining: 'Time Remaining',
+            finishExamEarly: 'Завершить досрочно',
+            finishExamConfirm: 'Завершить тест сейчас и посмотреть результат? Пропущенные вопросы будут засчитаны как пустые.',
             submitExam: 'Submit & Score Exam',
             resultsTitle: 'Exam Results',
             spentTimePrefix: 'Time spent:',
@@ -406,6 +410,8 @@
             dictSummaryBoth: 'Insieme (senza duplicati): {0} parole (mie: {1}, accento: {2})',
             exitExam: '← Esci dall’esame',
             timeRemaining: 'Tempo rimanente',
+            finishExamEarly: 'Termina in anticipo',
+            finishExamConfirm: 'Terminare il test ora e vedere il risultato? Le domande senza risposta saranno considerate vuote.',
             submitExam: 'Invia e calcola punteggio',
             resultsTitle: 'Risultati dell’esame',
             spentTimePrefix: 'Tempo impiegato:',
@@ -674,6 +680,8 @@
         if (timeRemLabel) timeRemLabel.textContent = tUi('timeRemaining');
         const submitExamBtn = document.querySelector('#view-active-exam button[onclick*="submitExam"]');
         if (submitExamBtn) submitExamBtn.textContent = tUi('submitExam');
+        const navFinishEarlyBtn = document.getElementById('navbar-exam-finish-early-btn');
+        if (navFinishEarlyBtn) navFinishEarlyBtn.textContent = tUi('finishExamEarly');
 
         const resH2 = document.querySelector('#view-exam-results-screen h2');
         if (resH2) resH2.textContent = tUi('resultsTitle');
@@ -2451,6 +2459,13 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function updatePracticeFloatingSwitcherVisibility() {
         syncPracticeBarFollowState();
+        const bar = document.getElementById('practice-active-bar');
+        const allSectionsBtn = document.getElementById('practice-sticky-all-sections-btn');
+        const foldBtn = document.getElementById('practice-strip-fold-btn');
+        const practiceView = document.getElementById('view-practice');
+        const scrolledIntoPractice = !!(bar && practiceView && !practiceView.classList.contains('hide') && !bar.classList.contains('hide') && bar.getBoundingClientRect().top <= 78);
+        if (allSectionsBtn) allSectionsBtn.classList.toggle('hide', scrolledIntoPractice);
+        if (foldBtn) foldBtn.classList.toggle('hide', !scrolledIntoPractice);
     }
 
     const TAB_LANTERN_COORDS = {
@@ -3247,13 +3262,32 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
 
         const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768;
-        const linkedQs = isDesktop ? collectLinkedQuestionsForPassage(text, title, specificQId) : [];
+        // A passage can be opened from the shared passage block (without a question ID).
+        // Resolve that block's data directly so the mobile reader gets its linked questions too.
+        let linkedQs = collectLinkedQuestionsForPassage(text, title, specificQId);
+        if (!linkedQs.length && Array.isArray(window.DB_READING)) {
+            const normalizedText = String(text || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+            const normalizedTitle = String(title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const passageEntry = window.DB_READING.find((entry) => {
+                if (!entry || !Array.isArray(entry.questions)) return false;
+                const entryText = String(entry.passage || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+                const entryTitle = String(entry.title || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                return (normalizedTitle && entryTitle === normalizedTitle)
+                    || (normalizedText && entryText && (entryText === normalizedText || entryText.includes(normalizedText.slice(0, 100)) || normalizedText.includes(entryText.slice(0, 100))));
+            });
+            if (passageEntry) passageEntry.questions.forEach((question, index) => {
+                if (question && question.q && Array.isArray(question.options) && question.options.length) {
+                    linkedQs.push(question);
+                }
+            });
+        }
         if (sidePane && sideList) {
-            if (isDesktop && linkedQs.length > 0) {
+            if (linkedQs.length > 0) {
                 sidePane.classList.remove('hide');
                 if (cardEl) {
                     cardEl.classList.remove('max-w-4xl');
-                    cardEl.classList.add('md:w-[49%]', 'md:ml-[14%]');
+                    cardEl.classList.remove('md:w-[49%]', 'md:ml-[14%]');
+                    if (isDesktop) cardEl.classList.add('md:w-[49%]', 'md:ml-[14%]');
                 }
                 sideList.innerHTML = renderSplitQuestionsPanelHtml(linkedQs);
                 hydrateSplitQuestionsSavedState(linkedQs);
@@ -3291,7 +3325,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const encTitle = encodeURIComponent(String(titleText || 'Reading Passage'));
         const encQId = encodeURIComponent(String(specificQuestionId || ''));
         return `
-            <div class="sub-text ${extraClasses || 'mb-4'} adaptive-text leading-relaxed box-content-bg p-3.5 sm:p-4 pb-9 pr-11 mr-10 rounded-2xl border text-xs relative">
+            <div class="sub-text ${extraClasses || 'mb-4'} adaptive-text leading-relaxed box-content-bg p-3.5 sm:p-4 pb-9 pr-11 mr-0 sm:mr-10 rounded-2xl border text-xs relative">
                 <div>${passageHtml}</div>
                 <button type="button" onclick="openPassageFullscreen('${encPassage}', '${encTitle}', '${encQId}'); event.stopPropagation();" class="custom-styled-select px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer hover:opacity-85 transition" style="position: absolute; right: 10px; bottom: 8px;" title="Открыть текст в окне">⛶</button>
             </div>
@@ -4535,8 +4569,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                     </div>
                     <div id="${passageBodyId}" class="${isPassageCollapsed ? 'hide' : ''}">
                         ${renderPassageBoxWithZoom(entry.passage, entry.title || ('Passage ' + (displayIdx + 1)), 'mb-3')}
-                        <div class="space-y-2.5">${nestedHtml}</div>
                     </div>
+                    <div class="space-y-2.5 reading-passage-questions">${nestedHtml}</div>
                 </div>
             `;
         } else {
@@ -4603,8 +4637,24 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
         const targetCard = document.querySelector(`#practice-container [data-task-index="${idx}"]`);
         if (targetCard) {
-            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            smoothScrollToPracticeCard(targetCard);
         }
+    }
+
+    function smoothScrollToPracticeCard(target, duration = 950) {
+        if (!target) return;
+        const startY = window.scrollY;
+        const targetY = Math.max(0, startY + target.getBoundingClientRect().top - (window.innerHeight - target.offsetHeight) / 2);
+        const distance = targetY - startY;
+        if (Math.abs(distance) < 2) return;
+        const startTime = performance.now();
+        const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const tick = (now) => {
+            const progress = Math.min(1, (now - startTime) / duration);
+            window.scrollTo(0, startY + distance * ease(progress));
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
     }
 
     function jumpToPracticeTaskNumber() {
@@ -4953,6 +5003,19 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (examTime === 0) submitExam();
     }
 
+    async function finishExamEarly() {
+        if (!examAttempt) return;
+        const confirmed = await showSiteConfirmModal({
+            title: tUi('finishExamEarly'),
+            message: tUi('finishExamConfirm'),
+            icon: '🏁',
+            badge: tUi('finishExamEarly'),
+            okText: tUi('submitExam'),
+            cancelText: tUi('cancelBtn')
+        });
+        if (confirmed && examAttempt) submitExam();
+    }
+
     function restoreExamAttempt() {
         let saved;
         try {
@@ -5225,12 +5288,14 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function syncNavbarExamTimerVisibility() {
         const pill = document.getElementById('navbar-exam-timer-pill');
+        const navFinishEarlyBtn = document.getElementById('navbar-exam-finish-early-btn');
         const activeExamEl = document.getElementById('view-active-exam');
         const topTimerBlock = document.getElementById('exam-top-timer-block');
         if (!pill) return;
         const isExamOpen = activeExamEl && !activeExamEl.classList.contains('hide');
         if (!isExamOpen) {
             pill.classList.add('hide');
+            if (navFinishEarlyBtn) navFinishEarlyBtn.classList.add('hide');
             return;
         }
         let topTimerOutOfView = (window.scrollY || window.pageYOffset || 0) > 110;
@@ -5239,6 +5304,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             topTimerOutOfView = rect.bottom < 72;
         }
         pill.classList.toggle('hide', !topTimerOutOfView);
+        if (navFinishEarlyBtn) navFinishEarlyBtn.classList.remove('hide');
     }
 
     function updateTimerDisplay() {
@@ -8705,6 +8771,7 @@ function flipCurrentFlashcard() {
             'setLang': typeof setLang !== 'undefined' ? setLang : undefined,
             'checkSingleAnswer': typeof checkSingleAnswer !== 'undefined' ? checkSingleAnswer : undefined,
             'quitExam': typeof quitExam !== 'undefined' ? quitExam : undefined,
+            'finishExamEarly': typeof finishExamEarly !== 'undefined' ? finishExamEarly : undefined,
             'submitExam': typeof submitExam !== 'undefined' ? submitExam : undefined,
             'showErrorsMode': typeof showErrorsMode !== 'undefined' ? showErrorsMode : undefined,
         };

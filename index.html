@@ -18,7 +18,7 @@
 
     <!-- Navbar -->
     <nav class="glass-nav fixed top-0 w-full z-40 border-b">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
+        <div id="navbar-inner" class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
             <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
                 <button type="button" class="brand-lockup flex items-center gap-2 cursor-pointer flex-shrink-0" onclick="switchTab('home')" aria-label="CEnT-S PrepSim, на главную">
                     <svg class="brand-mark w-[124px] h-[45px] sm:w-[148px] sm:h-[54px] flex-none overflow-visible" viewBox="66 44 404 146" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CEnT-S PrepSim">
@@ -37,7 +37,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div id="navbar-controls" class="flex items-center gap-2">
                 <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Переключить тему" title="Переключить тему" class="custom-styled-select w-9 h-9 rounded-full inline-flex items-center justify-center text-base cursor-pointer flex-shrink-0">☀️</button>
                 <div id="main-nav-pill-wrap" class="pill-track hidden md:flex items-center space-x-1 p-1 rounded-full flex-shrink-0 border border-gray-200 dark:border-zinc-800 relative">
                     <div id="main-nav-bubble" class="sliding-pill-bubble accent-bubble"></div>
@@ -70,6 +70,7 @@
                     <span>⏱</span>
                     <span id="navbar-exam-timer-text">140:00</span>
                 </div>
+                <button type="button" id="navbar-exam-finish-early-btn" onclick="finishExamEarly()" class="hide custom-styled-select px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold cursor-pointer transition flex-shrink-0">Finish early</button>
             </div>
         </div>
     </nav>
@@ -296,9 +297,10 @@
                 </div>
             </div>
 
-            <div id="practice-active-bar" onclick="if(this.classList.contains('is-strip-folded')){togglePracticeStripFold();}" class="hide card-bg border rounded-2xl p-2.5 mb-6 flex flex-wrap items-center justify-between gap-2 shadow-sm transition-all">
+            <div id="practice-sticky-header" class="practice-sticky-header">
+            <div id="practice-active-bar" onclick="if(this.classList.contains('is-strip-folded')){togglePracticeStripFold();}" class="hide card-bg border rounded-2xl p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm transition-all">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
-                    <button type="button" onclick="event.stopPropagation(); exitPracticeToHub();" class="custom-styled-select px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer" id="prac-all-sections-btn">← All sections</button>
+                    <button type="button" id="practice-sticky-all-sections-btn" onclick="exitPracticeToHub()" title="Все разделы" class="hide custom-styled-select px-2.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">← Все разделы</button>
                     <button type="button" id="practice-strip-fold-btn" onclick="event.stopPropagation(); togglePracticeStripFold();" title="Свернуть/развернуть список разделов" class="custom-styled-select px-2.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">− Свернуть</button>
                     <div id="practice-buttons" onclick="event.stopPropagation();" class="pill-track flex flex-wrap items-center gap-1 p-1.5 rounded-2xl border border-gray-200/80 dark:border-zinc-800 relative transition-all">
                         <div id="practice-pill-bubble" class="sliding-pill-bubble accent-bubble"></div>
@@ -312,6 +314,8 @@
                         <button type="button" data-cat="MyPhotos" onclick="loadPractice('MyPhotos', false)" class="practice-btn pill-btn px-3.5 py-1.5 rounded-full font-semibold text-xs transition cursor-pointer relative z-10">My photos</button>
                     </div>
                 </div>
+            </div>
+
             </div>
 
             <!-- Section switcher button docked directly above translator button when scrolling down -->
@@ -339,8 +343,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                 </button>
             </div>
-
-            <div id="practice-header-bar" class="mb-6 flex flex-wrap items-center justify-between gap-3 hide">
+            <div id="practice-header-bar" class="mb-3 flex flex-wrap items-center justify-between gap-3 hide">
                 <div id="practice-title-info" class="text-lg font-bold"></div>
                 <div class="flex items-center gap-2">
                     <div id="practice-source-toggle" class="inline-flex items-center gap-1 p-1 rounded-full border border-gray-200 dark:border-zinc-800" role="group" aria-label="Выбор банка заданий">
@@ -526,9 +529,11 @@
                     <button onclick="quitExam()" class="sub-text hover:text-black dark:hover:text-white mb-2 sm:mb-4 text-sm font-medium flex items-center">← Exit Exam</button>
                     <h2 class="text-2xl sm:text-3xl font-bold" id="exam-title">Generated Test</h2>
                 </div>
-                <div id="exam-top-timer-block" class="text-right">
-                    <div class="text-xs sm:text-sm sub-text font-medium">Time Remaining</div>
-                    <div id="timer" class="text-2xl sm:text-3xl font-bold tabular-nums">140:00</div>
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div id="exam-top-timer-block" class="text-right">
+                        <div class="text-xs sm:text-sm sub-text font-medium">Time Remaining</div>
+                        <div id="timer" class="text-2xl sm:text-3xl font-bold tabular-nums">140:00</div>
+                    </div>
                 </div>
             </div>
             <div id="exam-container" class="space-y-8"></div>
