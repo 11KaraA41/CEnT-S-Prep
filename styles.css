@@ -431,6 +431,128 @@ body.dark .pill-btn-selected-dark {
                 background-color 0.24s ease;
 }
 
+/* Frosted glass treatment for the account and chart dialogs. */
+.glass-dialog-card {
+    background-color: color-mix(in srgb, var(--card-bg) 86%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* Branded, compact scrollbar for scrollable site dialogs. */
+.site-scrollbar {
+    scrollbar-width: none;
+    scrollbar-color: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+
+.site-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.site-scrollbar::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0;
+    height: 0;
+    background: transparent;
+}
+
+.site-scrollbar::-webkit-scrollbar-button:single-button,
+.site-scrollbar::-webkit-scrollbar-button:vertical:decrement,
+.site-scrollbar::-webkit-scrollbar-button:vertical:increment,
+.site-scrollbar::-webkit-scrollbar-button:horizontal:decrement,
+.site-scrollbar::-webkit-scrollbar-button:horizontal:increment,
+.site-scrollbar::-webkit-scrollbar-button:start:decrement,
+.site-scrollbar::-webkit-scrollbar-button:end:increment {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.site-scrollbar::-webkit-scrollbar-track {
+    margin: 20px 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-main) 5%, transparent);
+}
+
+.site-scrollbar::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent-color) 72%, var(--text-sub));
+    background-clip: padding-box;
+}
+
+.site-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+    background-clip: padding-box;
+}
+
+.site-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.question-visual {
+    margin: 0 0 1rem;
+}
+
+.question-visual-caption {
+    margin-bottom: 0.45rem;
+    color: var(--text-sub);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.question-visual-image img {
+    display: block;
+    max-width: min(100%, 34rem);
+    max-height: 24rem;
+    margin-inline: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.9rem;
+    background: var(--box-bg);
+    object-fit: contain;
+}
+
+.question-visual-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.9rem;
+}
+
+.question-visual-table table {
+    width: 100%;
+    border-collapse: collapse;
+    background: color-mix(in srgb, var(--card-bg) 88%, var(--box-bg));
+    font-size: 0.8rem;
+}
+
+.question-visual-table th,
+.question-visual-table td {
+    min-width: 5.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.question-visual-table th {
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--card-bg));
+    font-weight: 700;
+}
+
+.missing-table-value {
+    display: inline-block;
+    min-width: 1.5rem;
+    min-height: 1em;
+}
+
+body:has(#account-profile-modal:not(.hide)),
+body:has(#live-charts-modal:not(.hide)) {
+    overflow: hidden;
+}
+
 .card-bg:hover {
     border-color: var(--accent-color);
     box-shadow: var(--hover-glow);
@@ -1194,27 +1316,71 @@ body.dark .option-pill-label {
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Keep only the section strip together while the user scrolls. */
+/* Dock the section strip under the fixed app header while scrolling practice. */
 #view-practice:not(.hide) #practice-sticky-header {
-    display: contents;
-}
-
-#view-practice:not(.hide) #practice-active-bar:not(.hide) {
     position: sticky;
     top: 76px;
     z-index: 35;
     isolation: isolate;
+    margin-bottom: 10px;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+#view-practice:not(.hide) #practice-sticky-header.is-glass-stuck {
+    background: rgba(248, 250, 252, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 18px -14px rgba(15, 23, 42, 0.42);
+}
+
+body.dark #view-practice:not(.hide) #practice-sticky-header.is-glass-stuck {
+    background: rgba(24, 24, 27, 0.78);
+    box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.75);
+}
+
+#view-practice:not(.hide) #practice-active-bar:not(.hide) {
     padding: 8px;
-    margin: 0 -8px 10px;
+    margin: 0 -8px;
     background: transparent;
     background-image: none;
-    backdrop-filter: none;
     box-shadow: none !important;
     border-color: transparent !important;
 }
 
+#view-practice:not(.hide) #practice-container > [id^="card-"],
+#view-practice:not(.hide) #practice-container .focus-stream-card {
+    scroll-margin-top: 84px;
+}
+
 #view-practice:not(.hide) #practice-active-bar:not(.hide) {
     animation: none;
+}
+
+#practice-strip-fold-btn.practice-strip-fold-btn:not(.hide) {
+    display: block;
+    flex: 0 0 auto;
+    align-self: center;
+    width: max-content;
+    margin: 2px 0 0 6px;
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: #a1a7b5;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    box-shadow: none;
+    opacity: 0.92;
+}
+
+#practice-strip-fold-btn.practice-strip-fold-btn:hover {
+    color: var(--adaptive-text, #374151);
+    opacity: 1;
+    background: transparent;
+}
+
+#practice-strip-fold-btn.practice-strip-fold-btn.hide {
+    display: none;
 }
 
 #practice-floating-switcher {
@@ -1918,6 +2084,102 @@ body.dark .vocab-runner-track {
 }
 
 /* Brief, low-cost press feedback that follows the active profile accent. */
+/* Keep the navigation and practice controls inside narrow phone viewports. */
+@media (max-width: 767px) {
+    #navbar-inner {
+        gap: 8px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    #navbar-inner > div:first-child {
+        flex: 1 1 0%;
+        min-width: 0;
+        gap: 6px;
+    }
+
+    #navbar-inner .brand-lockup {
+        min-width: 0;
+    }
+
+    #navbar-inner .brand-mark {
+        width: clamp(82px, 25vw, 108px) !important;
+        height: auto !important;
+    }
+
+    #account-menu-btn {
+        min-width: 0;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        font-size: 11px !important;
+    }
+
+    #navbar-controls {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 6px;
+    }
+
+    #mobile-nav-trigger {
+        max-width: 112px;
+        min-width: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    #view-practice #practice-active-bar:not(.hide) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #practice-active-bar > div:first-child,
+    #practice-buttons {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #practice-buttons {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+
+    #view-practice #practice-header-bar {
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #practice-header-bar > div:last-child {
+        display: flex;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        width: 100%;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    #practice-source-toggle {
+        display: flex;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 16px;
+        scrollbar-width: none;
+    }
+
+    #practice-source-toggle::-webkit-scrollbar {
+        display: none;
+    }
+
+    #practice-header-bar > div:last-child > button,
+    #practice-source-toggle > button {
+        flex: 0 0 auto;
+        white-space: normal;
+    }
+}
+
 button.is-pressing,
 [role="button"].is-pressing,
 input[type="button"].is-pressing,

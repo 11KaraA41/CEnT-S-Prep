@@ -1906,6 +1906,21 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return sanitizeInlineHtml(str).split('\n').join('<br>');
     }
 
+    function renderQuestionVisual(question) {
+        const visual = question && question.visual;
+        if (!visual || typeof visual !== 'object') return '';
+        const caption = visual.caption ? `<figcaption class="question-visual-caption">${escapeHtml(visual.caption)}</figcaption>` : '';
+        if (visual.type === 'image' && /^assets\/textbook\/math_[a-z0-9_-]+\.png$/i.test(String(visual.src || ''))) {
+            return `<figure class="question-visual question-visual-image"><img src="${escapeAttr(visual.src)}" alt="${escapeAttr(visual.alt || '')}" loading="lazy">${caption}</figure>`;
+        }
+        if (visual.type === 'table' && Array.isArray(visual.columns) && Array.isArray(visual.rows)) {
+            const headers = visual.columns.map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join('');
+            const body = visual.rows.map((row) => `<tr>${row.map((cell) => `<td>${cell === '' ? '<span class="missing-table-value" aria-label="Missing value"></span>' : escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+            return `<figure class="question-visual question-visual-table">${caption}<div class="question-visual-table-wrap"><table><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div></figure>`;
+        }
+        return '';
+    }
+
 
     let activeHintTriggerBtn = null;
     let activeHintData = null;
@@ -2442,7 +2457,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const nowFolded = !bar.classList.contains('is-strip-folded');
         bar.classList.toggle('is-strip-folded', nowFolded);
         if (btn) {
-            btn.textContent = nowFolded ? '+ Разделы' : '− Свернуть';
+            btn.textContent = nowFolded ? '+ Показать разделы' : '− Свернуть разделы';
         }
         if (!nowFolded) {
             requestAnimationFrame(() => syncAllVisiblePillBubbles(true));
@@ -2458,14 +2473,20 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     function updatePracticeFloatingSwitcherVisibility() {
-        syncPracticeBarFollowState();
         const bar = document.getElementById('practice-active-bar');
+        const stickyHeader = document.getElementById('practice-sticky-header');
         const allSectionsBtn = document.getElementById('practice-sticky-all-sections-btn');
         const foldBtn = document.getElementById('practice-strip-fold-btn');
         const practiceView = document.getElementById('view-practice');
-        const scrolledIntoPractice = !!(bar && practiceView && !practiceView.classList.contains('hide') && !bar.classList.contains('hide') && bar.getBoundingClientRect().top <= 78);
-        if (allSectionsBtn) allSectionsBtn.classList.toggle('hide', scrolledIntoPractice);
-        if (foldBtn) foldBtn.classList.toggle('hide', !scrolledIntoPractice);
+        const stuck = !!(
+            stickyHeader && bar && practiceView &&
+            !practiceView.classList.contains('hide') &&
+            !bar.classList.contains('hide') &&
+            stickyHeader.getBoundingClientRect().top <= 78
+        );
+        if (stickyHeader) stickyHeader.classList.toggle('is-glass-stuck', stuck);
+        if (allSectionsBtn) allSectionsBtn.classList.toggle('hide', stuck);
+        if (foldBtn) foldBtn.classList.toggle('hide', !stuck);
     }
 
     const TAB_LANTERN_COORDS = {
@@ -3626,25 +3647,36 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function getPracticeSourceFor(category) {
         const saved = getStorage('cents_practice_source');
-        if (saved && ['official', 'practice'].includes(saved[category])) return saved[category];
+        const validSources = ['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(category) ? ['official', 'practice', 'textbook'] : ['official', 'practice'];
+        if (saved && validSources.includes(saved[category])) return saved[category];
         return category === 'Math' || category === 'Logic' ? 'official' : 'practice';
     }
 
     function updatePracticeSourceButtons() {
         const officialBtn = document.getElementById('practice-source-official');
         const practiceBtn = document.getElementById('practice-source-practice');
+        const textbookBtn = document.getElementById('practice-source-textbook');
         if (!officialBtn || !practiceBtn) return;
+        if (textbookBtn) textbookBtn.classList.toggle('hide', !['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(activePracticeCategory));
         const officialSelected = activePracticeSource === 'official';
         officialBtn.classList.toggle('profile-accent-btn', officialSelected);
         officialBtn.classList.toggle('custom-styled-select', !officialSelected);
-        practiceBtn.classList.toggle('profile-accent-btn', !officialSelected);
-        practiceBtn.classList.toggle('custom-styled-select', officialSelected);
+        const practiceSelected = activePracticeSource === 'practice';
+        practiceBtn.classList.toggle('profile-accent-btn', practiceSelected);
+        practiceBtn.classList.toggle('custom-styled-select', !practiceSelected);
         officialBtn.setAttribute('aria-pressed', String(officialSelected));
-        practiceBtn.setAttribute('aria-pressed', String(!officialSelected));
+        practiceBtn.setAttribute('aria-pressed', String(practiceSelected));
+        if (textbookBtn) {
+            const textbookSelected = activePracticeSource === 'textbook';
+            textbookBtn.classList.toggle('profile-accent-btn', textbookSelected);
+            textbookBtn.classList.toggle('custom-styled-select', !textbookSelected);
+            textbookBtn.setAttribute('aria-pressed', String(textbookSelected));
+        }
     }
 
     function setPracticeSource(source) {
-        if (!['official', 'practice'].includes(source) || !activePracticeCategory) return;
+        const validSources = ['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(activePracticeCategory) ? ['official', 'practice', 'textbook'] : ['official', 'practice'];
+        if (!validSources.includes(source) || !activePracticeCategory) return;
         activePracticeSource = source;
         const saved = getStorage('cents_practice_source');
         setStorage('cents_practice_source', { ...(saved || {}), [activePracticeCategory]: source });
@@ -3936,6 +3968,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function getSectionPracticeItems(category, source) {
         const selectedSource = source || (category === activePracticeCategory ? activePracticeSource : getPracticeSourceFor(category));
+        if (selectedSource === 'textbook') {
+            const textbookBank = category === 'Math' ? window.DB_MATH_TEXTBOOK : category === 'Logic' ? window.DB_LOGIC_TEXTBOOK : category === 'Biology' ? window.DB_BIOLOGY_TEXTBOOK : category === 'Chemistry' ? window.DB_CHEMISTRY_TEXTBOOK : category === 'Physics' ? window.DB_PHYSICS_TEXTBOOK : null;
+            return Array.isArray(textbookBank) ? textbookBank : [];
+        }
         if (selectedSource === 'official') {
             const name = SECTION_DATA_NAMES[category];
             const bank = name ? window[name] : null;
@@ -4281,6 +4317,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 <div id="card-${groupName}-body" class="${isCollapsed ? 'hide' : ''}">
                     ${includePassage ? renderPassageBoxWithZoom(fullQ.passage, fullQ.title || fullQ.sectionTitle || 'Reading Passage', 'mb-4') : ''}
                     <h4 class="adaptive-title font-medium mb-4 pr-12 text-xs sm:text-sm leading-relaxed">${stripTechnicalQuestionLabels(fullQ.q)}</h4>
+                    ${renderQuestionVisual(fullQ)}
                     <div class="grid grid-cols-1 gap-2.5 mb-4">${optionsHtml}</div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="checkPracticeTask('${groupName}', '${qIdEscaped}', ${fullQ.ans}, 'exp-${groupName}')" class="profile-accent-btn px-4 py-2 rounded-full text-xs font-semibold">Check Answer</button>
@@ -4744,6 +4781,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
         lastPracticeCategory = category;
         activePracticeCategory = category;
+        updatePracticeSourceButtons();
         practiceBarAnchorTop = null;
         photoBlockOpen = false;
         if (activeTabName === 'practice') {
@@ -4811,7 +4849,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const titleInfo = document.getElementById('practice-title-info');
         const regenBtn = document.getElementById('practice-regen-btn');
         if (headerBar) headerBar.classList.remove('hide');
-        if (titleInfo) titleInfo.innerText = (activePracticeSource === 'official' ? 'Official' : 'Generated') + ': ' + sectionMeta.title + ' (' + totalCount + ' questions)';
+        const sourceLabel = activePracticeSource === 'official' ? 'Official' : activePracticeSource === 'textbook' ? 'Из учебника' : 'Generated';
+        if (titleInfo) titleInfo.innerText = sourceLabel + ': ' + sectionMeta.title + ' (' + totalCount + ' questions)';
         if (regenBtn) regenBtn.classList.remove('hide');
 
         if (!containerEl) return;
@@ -8829,4 +8868,3 @@ function flipCurrentFlashcard() {
         bootApp();
     }
 })();
-
