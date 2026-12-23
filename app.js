@@ -48,13 +48,11 @@
             accDefaultName: 'Профиль',
             accTitleAttr: 'Учётная запись',
             logoutBtn: 'Выйти',
-            navHome: 'Home',
-            navExams: 'Exams',
+            navHome: 'Home',            navExams: 'Exams',
             navPractice: 'Practice',
             navBookmarks: 'Bookmarks',
             navDict: 'Dictionary',
-            mobHome: '🏠 Главная',
-            mobExams: '📑 Экзамены',
+            mobHome: '🏠 Главная',            mobExams: '📑 Экзамены',
             mobPractice: '⚡ Практика',
             mobBookmarks: '⭐ Закладки',
             mobDict: '📖 Словарь',
@@ -75,6 +73,8 @@
             cardDictCta: 'Открыть словарь',
             examsTitle: 'Exams',
             examsOfficial: 'Official Sample Tests',
+            examsArchived: 'Устаревшие тесты',
+            examArchivedBadge: 'Устаревший',
             examsGenerated: 'Generated Tests',
             examStartTest: 'Начать тест',
             examStartShort: 'Старт',
@@ -181,20 +181,17 @@
             expandBtn: 'Развернуть ▼',
             anotherTaskBtn: 'Другая задача из раздела',
             nextTaskBtn: 'Следующая задача →',
-            resetHistoryBtn: '↻ Сбросить историю'
-        },
+            resetHistoryBtn: '↻ Сбросить историю',        },
         en: {
             pageTitle: 'CEnT-S Simulator',
             accDefaultName: 'Profile',
             accTitleAttr: 'Account',
             logoutBtn: 'Log out',
-            navHome: 'Home',
-            navExams: 'Exams',
+            navHome: 'Home',            navExams: 'Exams',
             navPractice: 'Practice',
             navBookmarks: 'Bookmarks',
             navDict: 'Dictionary',
-            mobHome: '🏠 Home',
-            mobExams: '📑 Exams',
+            mobHome: '🏠 Home',            mobExams: '📑 Exams',
             mobPractice: '⚡ Practice',
             mobBookmarks: '⭐ Bookmarks',
             mobDict: '📖 Dict',
@@ -215,6 +212,8 @@
             cardDictCta: 'Open dictionary',
             examsTitle: 'Exams',
             examsOfficial: 'Official Sample Tests',
+            examsArchived: 'Archived Tests',
+            examArchivedBadge: 'Archived',
             examsGenerated: 'Generated Tests',
             examStartTest: 'Start test',
             examStartShort: 'Start',
@@ -321,20 +320,17 @@
             expandBtn: 'Expand ▼',
             anotherTaskBtn: 'Another task in section',
             nextTaskBtn: 'Next task →',
-            resetHistoryBtn: '↻ Reset history'
-        },
+            resetHistoryBtn: '↻ Reset history',        },
         it: {
             pageTitle: 'CEnT-S Simulator',
             accDefaultName: 'Account',
             accTitleAttr: 'Account',
             logoutBtn: 'Esci',
-            navHome: 'Home',
-            navExams: 'Esami',
+            navHome: 'Home',            navExams: 'Esami',
             navPractice: 'Pratica',
             navBookmarks: 'Preferiti',
             navDict: 'Dizionario',
-            mobHome: '🏠 Home',
-            mobExams: '📑 Esami',
+            mobHome: '🏠 Home',            mobExams: '📑 Esami',
             mobPractice: '⚡ Pratica',
             mobBookmarks: '⭐ Preferiti',
             mobDict: '📖 Dizio',
@@ -355,6 +351,8 @@
             cardDictCta: 'Apri dizionario',
             examsTitle: 'Esami',
             examsOfficial: 'Official Sample Tests',
+            examsArchived: 'Test archiviati',
+            examArchivedBadge: 'Archiviato',
             examsGenerated: 'Generated Tests',
             examStartTest: 'Avvia test',
             examStartShort: 'Avvia',
@@ -461,8 +459,7 @@
             expandBtn: 'Espandi ▼',
             anotherTaskBtn: 'Altro quesito della sezione',
             nextTaskBtn: 'Prossimo quesito →',
-            resetHistoryBtn: '↻ Azzera cronologia'
-        }
+            resetHistoryBtn: '↻ Azzera cronologia',        }
     };
 
     function showSiteConfirmModal(opts) {
@@ -619,11 +616,9 @@
         // Exams view
         const examsH2 = document.querySelector('#view-tests > div:first-child h2');
         if (examsH2) examsH2.textContent = tUi('examsTitle');
-        const examSubs = document.querySelectorAll('#view-tests h3');
-        if (examSubs.length >= 2) {
-            examSubs[0].textContent = tUi('examsOfficial');
-            examSubs[1].textContent = tUi('examsGenerated');
-        }
+        setTextById('tests-heading-official', tUi('examsOfficial'));
+        setTextById('tests-heading-generated', tUi('examsGenerated'));
+        setTextById('tests-heading-archived', tUi('examsArchived'));
 
         // Practice view
         const pracH2 = document.querySelector('#view-practice > div:first-child h2');
@@ -1906,6 +1901,21 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         return sanitizeInlineHtml(str).split('\n').join('<br>');
     }
 
+    function renderQuestionVisual(question) {
+        const visual = question && question.visual;
+        if (!visual || typeof visual !== 'object') return '';
+        const caption = visual.caption ? `<figcaption class="question-visual-caption">${escapeHtml(visual.caption)}</figcaption>` : '';
+        if (visual.type === 'image' && /^assets\/textbook\/math_[a-z0-9_-]+\.png$/i.test(String(visual.src || ''))) {
+            return `<figure class="question-visual question-visual-image"><img src="${escapeAttr(visual.src)}" alt="${escapeAttr(visual.alt || '')}" loading="lazy">${caption}</figure>`;
+        }
+        if (visual.type === 'table' && Array.isArray(visual.columns) && Array.isArray(visual.rows)) {
+            const headers = visual.columns.map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join('');
+            const body = visual.rows.map((row) => `<tr>${row.map((cell) => `<td>${cell === '' ? '<span class="missing-table-value" aria-label="Missing value"></span>' : escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+            return `<figure class="question-visual question-visual-table">${caption}<div class="question-visual-table-wrap"><table><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div></figure>`;
+        }
+        return '';
+    }
+
 
     let activeHintTriggerBtn = null;
     let activeHintData = null;
@@ -2442,7 +2452,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const nowFolded = !bar.classList.contains('is-strip-folded');
         bar.classList.toggle('is-strip-folded', nowFolded);
         if (btn) {
-            btn.textContent = nowFolded ? '+ Разделы' : '− Свернуть';
+            btn.textContent = nowFolded ? '+ Показать разделы' : '− Свернуть разделы';
         }
         if (!nowFolded) {
             requestAnimationFrame(() => syncAllVisiblePillBubbles(true));
@@ -2458,14 +2468,20 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     function updatePracticeFloatingSwitcherVisibility() {
-        syncPracticeBarFollowState();
         const bar = document.getElementById('practice-active-bar');
+        const stickyHeader = document.getElementById('practice-sticky-header');
         const allSectionsBtn = document.getElementById('practice-sticky-all-sections-btn');
         const foldBtn = document.getElementById('practice-strip-fold-btn');
         const practiceView = document.getElementById('view-practice');
-        const scrolledIntoPractice = !!(bar && practiceView && !practiceView.classList.contains('hide') && !bar.classList.contains('hide') && bar.getBoundingClientRect().top <= 78);
-        if (allSectionsBtn) allSectionsBtn.classList.toggle('hide', scrolledIntoPractice);
-        if (foldBtn) foldBtn.classList.toggle('hide', !scrolledIntoPractice);
+        const stuck = !!(
+            stickyHeader && bar && practiceView &&
+            !practiceView.classList.contains('hide') &&
+            !bar.classList.contains('hide') &&
+            stickyHeader.getBoundingClientRect().top <= 78
+        );
+        if (stickyHeader) stickyHeader.classList.toggle('is-glass-stuck', stuck);
+        if (allSectionsBtn) allSectionsBtn.classList.toggle('hide', stuck);
+        if (foldBtn) foldBtn.classList.toggle('hide', !stuck);
     }
 
     const TAB_LANTERN_COORDS = {
@@ -2709,6 +2725,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     const FIREBASE_RTDB_URL = 'https://prep-cent-s-default-rtdb.europe-west1.firebasedatabase.app';
+    const FIREBASE_AUTH_API_KEY = 'AIzaSyDBrLe4bnQGgD3FLz10Tl-5CIf1mk5kvA8';
+    const FIREBASE_AUTH_STORAGE_KEY = 'cents_firebase_auth_v1';
     let isApplyingCloudSync = false;
     const cloudPushTimers = new Map();
     const cloudPushesInFlight = new Set();
@@ -2716,6 +2734,125 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function getFirebaseBaseUrl() {
         return String(FIREBASE_RTDB_URL || '').replace(/\/+$/, '');
+    }
+
+    function readFirebaseAuthSession() {
+        try {
+            const session = JSON.parse(localStorage.getItem(FIREBASE_AUTH_STORAGE_KEY) || 'null');
+            return session && typeof session === 'object' ? session : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function saveFirebaseAuthSession(session) {
+        localStorage.setItem(FIREBASE_AUTH_STORAGE_KEY, JSON.stringify(session));
+    }
+
+    async function getFirebaseAuthToken() {
+        const session = readFirebaseAuthSession();
+        if (!session || !session.refreshToken) throw new Error('AUTH_REQUIRED');
+        if (session.idToken && Number(session.expiresAt || 0) > Date.now() + 60000) return session.idToken;
+        const response = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_AUTH_API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: session.refreshToken })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.id_token) {
+            localStorage.removeItem(FIREBASE_AUTH_STORAGE_KEY);
+            throw new Error('AUTH_REQUIRED');
+        }
+        saveFirebaseAuthSession({
+            idToken: result.id_token,
+            refreshToken: result.refresh_token || session.refreshToken,
+            expiresAt: Date.now() + Number(result.expires_in || 3600) * 1000,
+            localId: result.user_id || session.localId,
+            email: session.email
+        });
+        return result.id_token;
+    }
+
+    async function firebaseDatabaseFetch(path, options = {}) {
+        const token = await getFirebaseAuthToken();
+        const separator = path.includes('?') ? '&' : '?';
+        return fetch(`${getFirebaseBaseUrl()}${path}${separator}auth=${encodeURIComponent(token)}`, options);
+    }
+
+    function openCloudAuthModal() {
+        const modal = document.getElementById('cloud-auth-modal');
+        const error = document.getElementById('cloud-auth-error');
+        if (error) { error.textContent = ''; error.classList.add('hide'); }
+        if (modal) modal.classList.remove('hide');
+    }
+
+    function closeCloudAuthModal() {
+        const modal = document.getElementById('cloud-auth-modal');
+        if (modal) modal.classList.add('hide');
+    }
+
+    async function submitCloudAuth(event, createAccount = false) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        const email = String(document.getElementById('cloud-auth-email')?.value || '').trim();
+        const password = String(document.getElementById('cloud-auth-password')?.value || '');
+        const error = document.getElementById('cloud-auth-error');
+        const submit = document.getElementById('cloud-auth-submit');
+        const register = document.getElementById('cloud-auth-register');
+        if (error) { error.textContent = ''; error.classList.add('hide'); }
+        if (submit) submit.disabled = true;
+        if (register) register.disabled = true;
+        try {
+            const endpoint = createAccount ? 'accounts:signUp' : 'accounts:signInWithPassword';
+            const response = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_AUTH_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, returnSecureToken: true })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.idToken || !result.refreshToken) {
+                const code = result.error?.message || '';
+                const message = code.includes('EMAIL_EXISTS')
+                    ? 'Этот email уже зарегистрирован. Нажми «Войти».'
+                    : code.includes('INVALID_LOGIN_CREDENTIALS') || code.includes('EMAIL_NOT_FOUND') || code.includes('INVALID_PASSWORD')
+                        ? 'Проверь email и пароль.'
+                        : code.includes('WEAK_PASSWORD')
+                            ? 'Пароль должен содержать не менее 6 символов.'
+                            : code.includes('INVALID_EMAIL')
+                                ? 'Проверь формат email.'
+                                : 'Не удалось войти. Проверь соединение и настройки Firebase.';
+                throw new Error(message);
+            }
+            saveFirebaseAuthSession({
+                idToken: result.idToken,
+                refreshToken: result.refreshToken,
+                expiresAt: Date.now() + Number(result.expiresIn || 3600) * 1000,
+                localId: result.localId,
+                email: result.email || email
+            });
+            closeCloudAuthModal();
+            document.getElementById('cloud-auth-password').value = '';
+            failedCloudSaves.delete(normalizeTwoAccountKey(currentUser));
+            dismissedCloudSaveNotices.delete(normalizeTwoAccountKey(currentUser));
+            updateCloudSaveNotice();
+            for (const k of Object.keys(FIXED_TWO_ACCOUNTS)) {
+                if (getUserStore(k).__pendingPush) scheduleFirebasePush(k, 0);
+                else pullAccountFromFirebase(k, k === normalizeTwoAccountKey(currentUser));
+            }
+        } catch (authError) {
+            if (error) {
+                error.textContent = authError.message || 'Ошибка авторизации.';
+                error.classList.remove('hide');
+            }
+        } finally {
+            if (submit) submit.disabled = false;
+            if (register) register.disabled = false;
+        }
+    }
+
+    function signOutCloudAuth() {
+        localStorage.removeItem(FIREBASE_AUTH_STORAGE_KEY);
+        closeCloudAuthModal();
+        updateCloudSaveNotice();
     }
 
     function buildAccountCloudSnapshot(userKey) {
@@ -2780,6 +2917,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
     }
 
     const failedCloudSaves = new Set();
+    const dismissedCloudSaveNotices = new Set();
 
     function updateCloudSaveNotice() {
         let notice = document.getElementById('cloud-save-notice');
@@ -2792,13 +2930,27 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             notice.className = 'fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-lg rounded-xl bg-amber-100 p-3 text-center text-sm text-amber-900 shadow';
             document.body.appendChild(notice);
         }
-        notice.hidden = !failed;
+        const accountKey = normalizeTwoAccountKey(currentUser);
+        notice.hidden = !failed || dismissedCloudSaveNotices.has(accountKey);
         if (failed) {
-            notice.textContent = currentUiLang === 'en'
+            const message = currentUiLang === 'en'
                 ? 'Changes are saved on this device. Cloud sync will retry automatically.'
                 : currentUiLang === 'it'
                     ? 'Modifiche salvate sul dispositivo. La sincronizzazione verrà ritentata automaticamente.'
                     : 'Изменения сохранены на устройстве. Сайт повторит синхронизацию автоматически.';
+            notice.replaceChildren();
+            const label = document.createElement('span');
+            label.textContent = message;
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.setAttribute('aria-label', currentUiLang === 'en' ? 'Dismiss' : currentUiLang === 'it' ? 'Chiudi' : 'Закрыть');
+            close.textContent = '×';
+            close.className = 'ml-3 inline-flex h-6 w-6 items-center justify-center rounded-full text-lg leading-none hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-600';
+            close.addEventListener('click', () => {
+                dismissedCloudSaveNotices.add(accountKey);
+                notice.hidden = true;
+            });
+            notice.append(label, close);
         }
     }
 
@@ -2810,9 +2962,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         if (!pending || cloudPushesInFlight.has(k)) return;
         cloudPushesInFlight.add(k);
         let saved = false;
+        let authenticationRequired = false;
         try {
             const payload = buildAccountCloudSnapshot(k);
-            const response = await fetch(`${baseUrl}/accounts/${encodeURIComponent(k)}.json`, {
+            const response = await firebaseDatabaseFetch(`/accounts/${encodeURIComponent(k)}.json`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -2823,14 +2976,20 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             store.__cloudSyncedAt = payload.updatedAt;
             setUserStore(k, store);
             failedCloudSaves.delete(k);
+            dismissedCloudSaveNotices.delete(k);
             saved = true;
         } catch (err) {
+            if (err?.message === 'AUTH_REQUIRED') {
+                authenticationRequired = true;
+                openCloudAuthModal();
+                return;
+            }
             failedCloudSaves.add(k);
             console.warn('Firebase save pending:', err);
         } finally {
             updateCloudSaveNotice();
             cloudPushesInFlight.delete(k);
-            if (getUserStore(k).__pendingPush) scheduleFirebasePush(k, saved ? 0 : 20000);
+            if (getUserStore(k).__pendingPush && !authenticationRequired) scheduleFirebasePush(k, saved ? 0 : 20000);
         }
     }
 
@@ -2852,7 +3011,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 await pushAccountToFirebase(k);
                 return false;
             }
-            const res = await fetch(`${baseUrl}/accounts/${encodeURIComponent(k)}.json`, {
+            const res = await firebaseDatabaseFetch(`/accounts/${encodeURIComponent(k)}.json`, {
                 cache: 'no-store'
             });
             if (!res.ok) return false;
@@ -2880,6 +3039,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
             }
             return changed;
         } catch (err) {
+            if (err?.message === 'AUTH_REQUIRED') return false;
             console.warn('Firebase pull skipped/failed:', err);
             return false;
         }
@@ -3611,6 +3771,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const list = [];
         const official = window.OFFICIAL_SAMPLE_TEST;
         if (official && Array.isArray(official.sections) && official.sections.length) list.push(official);
+        const archived = window.ARCHIVED_OFFICIAL_SAMPLE_TEST;
+        if (archived && Array.isArray(archived.sections) && archived.sections.length) list.push(archived);
         if (Array.isArray(window.DB_GENERATED_TESTS)) list.push(...window.DB_GENERATED_TESTS);
         return list;
     }
@@ -3626,25 +3788,36 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function getPracticeSourceFor(category) {
         const saved = getStorage('cents_practice_source');
-        if (saved && ['official', 'practice'].includes(saved[category])) return saved[category];
+        const validSources = ['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(category) ? ['official', 'practice', 'textbook'] : ['official', 'practice'];
+        if (saved && validSources.includes(saved[category])) return saved[category];
         return category === 'Math' || category === 'Logic' ? 'official' : 'practice';
     }
 
     function updatePracticeSourceButtons() {
         const officialBtn = document.getElementById('practice-source-official');
         const practiceBtn = document.getElementById('practice-source-practice');
+        const textbookBtn = document.getElementById('practice-source-textbook');
         if (!officialBtn || !practiceBtn) return;
+        if (textbookBtn) textbookBtn.classList.toggle('hide', !['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(activePracticeCategory));
         const officialSelected = activePracticeSource === 'official';
         officialBtn.classList.toggle('profile-accent-btn', officialSelected);
         officialBtn.classList.toggle('custom-styled-select', !officialSelected);
-        practiceBtn.classList.toggle('profile-accent-btn', !officialSelected);
-        practiceBtn.classList.toggle('custom-styled-select', officialSelected);
+        const practiceSelected = activePracticeSource === 'practice';
+        practiceBtn.classList.toggle('profile-accent-btn', practiceSelected);
+        practiceBtn.classList.toggle('custom-styled-select', !practiceSelected);
         officialBtn.setAttribute('aria-pressed', String(officialSelected));
-        practiceBtn.setAttribute('aria-pressed', String(!officialSelected));
+        practiceBtn.setAttribute('aria-pressed', String(practiceSelected));
+        if (textbookBtn) {
+            const textbookSelected = activePracticeSource === 'textbook';
+            textbookBtn.classList.toggle('profile-accent-btn', textbookSelected);
+            textbookBtn.classList.toggle('custom-styled-select', !textbookSelected);
+            textbookBtn.setAttribute('aria-pressed', String(textbookSelected));
+        }
     }
 
     function setPracticeSource(source) {
-        if (!['official', 'practice'].includes(source) || !activePracticeCategory) return;
+        const validSources = ['Math', 'Logic', 'Biology', 'Chemistry', 'Physics'].includes(activePracticeCategory) ? ['official', 'practice', 'textbook'] : ['official', 'practice'];
+        if (!validSources.includes(source) || !activePracticeCategory) return;
         activePracticeSource = source;
         const saved = getStorage('cents_practice_source');
         setStorage('cents_practice_source', { ...(saved || {}), [activePracticeCategory]: source });
@@ -3936,6 +4109,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
 
     function getSectionPracticeItems(category, source) {
         const selectedSource = source || (category === activePracticeCategory ? activePracticeSource : getPracticeSourceFor(category));
+        if (selectedSource === 'textbook') {
+            const textbookBank = category === 'Math' ? window.DB_MATH_TEXTBOOK : category === 'Logic' ? window.DB_LOGIC_TEXTBOOK : category === 'Biology' ? window.DB_BIOLOGY_TEXTBOOK : category === 'Chemistry' ? window.DB_CHEMISTRY_TEXTBOOK : category === 'Physics' ? window.DB_PHYSICS_TEXTBOOK : null;
+            return Array.isArray(textbookBank) ? textbookBank : [];
+        }
         if (selectedSource === 'official') {
             const name = SECTION_DATA_NAMES[category];
             const bank = name ? window[name] : null;
@@ -4281,6 +4458,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                 <div id="card-${groupName}-body" class="${isCollapsed ? 'hide' : ''}">
                     ${includePassage ? renderPassageBoxWithZoom(fullQ.passage, fullQ.title || fullQ.sectionTitle || 'Reading Passage', 'mb-4') : ''}
                     <h4 class="adaptive-title font-medium mb-4 pr-12 text-xs sm:text-sm leading-relaxed">${stripTechnicalQuestionLabels(fullQ.q)}</h4>
+                    ${renderQuestionVisual(fullQ)}
                     <div class="grid grid-cols-1 gap-2.5 mb-4">${optionsHtml}</div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="checkPracticeTask('${groupName}', '${qIdEscaped}', ${fullQ.ans}, 'exp-${groupName}')" class="profile-accent-btn px-4 py-2 rounded-full text-xs font-semibold">Check Answer</button>
@@ -4744,6 +4922,7 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         }
         lastPracticeCategory = category;
         activePracticeCategory = category;
+        updatePracticeSourceButtons();
         practiceBarAnchorTop = null;
         photoBlockOpen = false;
         if (activeTabName === 'practice') {
@@ -4811,7 +4990,8 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
         const titleInfo = document.getElementById('practice-title-info');
         const regenBtn = document.getElementById('practice-regen-btn');
         if (headerBar) headerBar.classList.remove('hide');
-        if (titleInfo) titleInfo.innerText = (activePracticeSource === 'official' ? 'Official' : 'Generated') + ': ' + sectionMeta.title + ' (' + totalCount + ' questions)';
+        const sourceLabel = activePracticeSource === 'official' ? 'Official' : activePracticeSource === 'textbook' ? 'Из учебника' : 'Generated';
+        if (titleInfo) titleInfo.innerText = sourceLabel + ': ' + sectionMeta.title + ' (' + totalCount + ' questions)';
         if (regenBtn) regenBtn.classList.remove('hide');
 
         if (!containerEl) return;
@@ -5111,9 +5291,10 @@ function recognizeWithTimeout(tess, imageDataUrl, langCode, timeoutMs) {
                     <div class="focus-stream-card card-bg p-5 sm:p-6 pt-10 rounded-3xl shadow-sm border mb-5 relative" id="exam-q-box-${qNum}">
                         <button type="button" onclick="openTaskHintPopover(this, '${safeQ}'); event.stopPropagation();" class="task-hint-btn" title="Подсказка">?</button>
                     <button type="button" data-bookmark-json="${safeQ}" data-uid="${uidEncoded}" class="bookmark-star-inline ${marked ? 'is-bookmarked' : ''}" title="Bookmark">${starChar}</button>
-                        <div class="text-xs font-semibold sub-text mb-2 pr-12">Question ${qNum} • ${topicTitle}</div>
+                        <div class="text-xs font-semibold sub-text mb-2 pr-12">Question ${qNum} • ${topicTitle}${fullQ.sourceKind === 'textbook' ? ' • Из учебника' : ''}</div>
                         ${renderPassageBoxWithZoom(fullQ.passage, fullQ.title || fullQ.sectionTitle || 'Reading Passage', 'mb-4', fullQ.id)}
                         <h4 class="adaptive-title font-medium mb-3.5 pr-12 text-xs sm:text-sm leading-relaxed"><span class="sub-text font-bold mr-2">${qNum}.</span> ${stripTechnicalQuestionLabels(fullQ.q)}</h4>
+                        ${renderQuestionVisual(fullQ)}
                         <div class="grid grid-cols-1 gap-2.5 mb-3">${optionsHtml}</div>
                         <div id="exam-exp-wrapper-${qNum}" class="hide mt-3">
                             <button type="button" onclick="toggleExp('exam-exp-${qNum}')" class="bg-gray-100 dark:bg-zinc-800 px-4 py-2 rounded-full text-xs font-semibold transition">Show Explanation / Показать объяснение</button>
@@ -7932,22 +8113,30 @@ function flipCurrentFlashcard() {
     function renderTestBlocks() {
         const gridOfficial = document.getElementById('tests-grid-official');
         const gridGenerated = document.getElementById('tests-grid-generated');
-        if (!gridOfficial || !gridGenerated) return;
+        const gridArchived = document.getElementById('tests-grid-archived');
+        if (!gridOfficial || !gridGenerated || !gridArchived) return;
         const history = getStorage('cents_official_history');
         const allTests = getGeneratedTestsList();
 
         if (!allTests.length) {
             gridOfficial.innerHTML = '<div class="col-span-full card-bg p-5 rounded-2xl border sub-text text-xs">No tests found.</div>';
             gridGenerated.innerHTML = '';
+            gridArchived.innerHTML = '';
+            document.getElementById('tests-section-official').classList.add('hide');
+            document.getElementById('tests-section-archived').classList.add('hide');
             return;
         }
 
         const officialEntries = [];
+        const archivedEntries = [];
         const generatedEntries = [];
         allTests.forEach((tObj, idx) => {
-            if (tObj === window.OFFICIAL_SAMPLE_TEST) officialEntries.push({ tObj, idx });
+            if (tObj.archived) archivedEntries.push({ tObj, idx });
+            else if (tObj === window.OFFICIAL_SAMPLE_TEST) officialEntries.push({ tObj, idx });
             else generatedEntries.push({ tObj, idx, genNum: generatedEntries.length + 1 });
         });
+        document.getElementById('tests-section-official').classList.toggle('hide', officialEntries.length === 0);
+        document.getElementById('tests-section-archived').classList.toggle('hide', archivedEntries.length === 0);
 
         const qSuffix = tUi('examQuestionsSuffix');
         const mSuffix = tUi('examMinutesSuffix');
@@ -7979,7 +8168,7 @@ function flipCurrentFlashcard() {
             );
         };
 
-        gridOfficial.innerHTML = officialEntries.map(({ tObj, idx }) => {
+        const renderSampleEntries = (entries, archived) => entries.map(({ tObj, idx }) => {
             const qCount = (tObj.sections || []).reduce((sum, s) => sum + (Array.isArray(s.questions) ? s.questions.length : 0), 0);
             const scoreKey = 'genScore_' + (tObj.id || idx);
             const lastScore = history[scoreKey];
@@ -7991,16 +8180,20 @@ function flipCurrentFlashcard() {
                 '<div onclick="startGeneratedTest(' + idx + ')" class="levitating-card rounded-2xl p-5 cursor-pointer transition-all flex flex-col justify-between border">' +
                     '<div>' +
                         '<div class="flex items-center justify-between gap-2 mb-2.5">' +
-                            '<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full profile-tag"><span class="text-xs">📄</span><span>Official</span></span>' +
+                            '<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full profile-tag"><span class="text-xs">📄</span><span>' + (archived ? escapeHtml(tUi('examArchivedBadge')) : 'Official') + '</span></span>' +
                             (isCompleted ? topCloseBtnHtml(tObj, idx, false) : '') +
                         '</div>' +
                         '<h4 class="text-sm sm:text-base font-bold mb-1 leading-snug">' + escapeHtml(tObj.title) + '</h4>' +
                         '<p class="text-[11px] sub-text">' + qCount + ' ' + escapeHtml(qSuffix) + ' • ' + (tObj.durationMinutes || 140) + ' ' + escapeHtml(mSuffix) + '</p>' +
+                        (tObj.assemblyInProgress ? '<p class="text-[11px] sub-text mt-1">В сборке · ' + qCount + ' / 65</p>' : '') +
                     '</div>' +
                     footerHtml +
                 '</div>'
             );
         }).join('');
+
+        gridOfficial.innerHTML = renderSampleEntries(officialEntries, false);
+        gridArchived.innerHTML = renderSampleEntries(archivedEntries, true);
 
         gridGenerated.innerHTML = generatedEntries.map(({ tObj, idx, genNum }) => {
             const qCount = (tObj.sections || []).reduce((sum, s) => sum + (Array.isArray(s.questions) ? s.questions.length : 0), 0);
@@ -8030,7 +8223,7 @@ function flipCurrentFlashcard() {
         const required = [
             ['DB_READING', 'db_reading.js'], ['DB_MATH', 'db_math.js'], ['DB_LOGIC', 'db_logic.js'],
             ['DB_BIOLOGY', 'db_biology.js'], ['DB_CHEMISTRY', 'db_chemistry.js'], ['DB_PHYSICS', 'db_physics.js'],
-            ['OFFICIAL_SAMPLE_TEST', 'db_official_test.js'], ['DB_GENERATED_TESTS', 'db_generated_test.js']
+            ['OFFICIAL_SAMPLE_TEST', 'db_official_current.js'], ['ARCHIVED_OFFICIAL_SAMPLE_TEST', 'db_official_test.js'], ['DB_GENERATED_TESTS', 'db_generated_test.js']
         ];
         const missing = required.filter(([name]) => {
             const v = window[name];
@@ -8544,6 +8737,10 @@ function flipCurrentFlashcard() {
             const sRaw = sessionStorage.getItem('cents_exact_reload_state_v1') || localStorage.getItem('cents_global_last_view_v1');
             if (sRaw) savedView = JSON.parse(sRaw);
         } catch (e) {}
+        const requestedView = new URLSearchParams(window.location.search).get('view');
+        if (VALID_TABS.includes(requestedView)) {
+            savedView = { ...(savedView || {}), tab: requestedView, scrollY: 0 };
+        }
         if (!savedView || !savedView.tab) {
             savedView = getStorage('cents_last_view_v1');
         }
@@ -8696,6 +8893,10 @@ function flipCurrentFlashcard() {
             'closeAccountModal': typeof closeAccountModal !== 'undefined' ? closeAccountModal : undefined,
             'setAccountModalMode': typeof setAccountModalMode !== 'undefined' ? setAccountModalMode : undefined,
             'submitAccountAuth': typeof submitAccountAuth !== 'undefined' ? submitAccountAuth : undefined,
+            'openCloudAuthModal': typeof openCloudAuthModal !== 'undefined' ? openCloudAuthModal : undefined,
+            'closeCloudAuthModal': typeof closeCloudAuthModal !== 'undefined' ? closeCloudAuthModal : undefined,
+            'submitCloudAuth': typeof submitCloudAuth !== 'undefined' ? submitCloudAuth : undefined,
+            'signOutCloudAuth': typeof signOutCloudAuth !== 'undefined' ? signOutCloudAuth : undefined,
             'quickFillAccountLogin': typeof quickFillAccountLogin !== 'undefined' ? quickFillAccountLogin : undefined,
             'selectFixedProfileAccount': typeof selectFixedProfileAccount !== 'undefined' ? selectFixedProfileAccount : undefined,
             'logoutAccount': typeof logoutAccount !== 'undefined' ? logoutAccount : undefined,
@@ -8829,4 +9030,3 @@ function flipCurrentFlashcard() {
         bootApp();
     }
 })();
-

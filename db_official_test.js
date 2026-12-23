@@ -1,7 +1,8 @@
 // db_official_test.js - Official Sample Test (60 questions: 10 Reading passages of ~110-150 words, 15 Math, 10 Logic/Data, 10 Biology, 10 Chemistry, 5 Physics)
 
-window.OFFICIAL_SAMPLE_TEST = {
+window.ARCHIVED_OFFICIAL_SAMPLE_TEST = {
     "id": "official-sample-1",
+    "archived": true,
     "title": "Official Sample Test (CENT-S Sample Test 1)",
     "subtitle": "60 questions: 10 Reading (10 different passages), 15 Math, 10 Logic/Data, 10 Biology, 10 Chemistry, 5 Physics.",
     "durationMinutes": 140,

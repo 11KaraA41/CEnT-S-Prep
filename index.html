@@ -144,14 +144,14 @@
             </div>
 
             <!-- Official Sample Tests Block -->
-            <div class="space-y-4">
-                <h3 class="text-base sm:text-lg font-bold sub-text">Official Sample Tests</h3>
+            <div id="tests-section-official" class="space-y-4 hide">
+                <h3 id="tests-heading-official" class="text-base sm:text-lg font-bold sub-text">Official Sample Tests</h3>
                 <div id="tests-grid-official" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- Generated Tests Block -->
             <div class="space-y-4">
-                <h3 class="text-base sm:text-lg font-bold sub-text">Generated Tests</h3>
+                <h3 id="tests-heading-generated" class="text-base sm:text-lg font-bold sub-text">Generated Tests</h3>
                 <div id="tests-grid-generated" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6"></div>
             </div>
 
@@ -185,6 +185,12 @@
                     </button>
                 </div>
                 <iframe id="external-mock-pdf-viewer" title="Просмотр PDF мок-теста CEnT-S" src="about:blank" class="hide w-full rounded-xl border" style="height:min(78vh, 900px); min-height:480px" loading="lazy"></iframe>
+            </div>
+
+            <!-- Archived tests remain available below the PDF collection. -->
+            <div id="tests-section-archived" class="space-y-4">
+                <h3 id="tests-heading-archived" class="text-base sm:text-lg font-bold sub-text">Устаревшие тесты</h3>
+                <div id="tests-grid-archived" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
         </div>
 
@@ -301,7 +307,6 @@
             <div id="practice-active-bar" onclick="if(this.classList.contains('is-strip-folded')){togglePracticeStripFold();}" class="hide card-bg border rounded-2xl p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm transition-all">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
                     <button type="button" id="practice-sticky-all-sections-btn" onclick="exitPracticeToHub()" title="Все разделы" class="hide custom-styled-select px-2.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">← Все разделы</button>
-                    <button type="button" id="practice-strip-fold-btn" onclick="event.stopPropagation(); togglePracticeStripFold();" title="Свернуть/развернуть список разделов" class="custom-styled-select px-2.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">− Свернуть</button>
                     <div id="practice-buttons" onclick="event.stopPropagation();" class="pill-track flex flex-wrap items-center gap-1 p-1.5 rounded-2xl border border-gray-200/80 dark:border-zinc-800 relative transition-all">
                         <div id="practice-pill-bubble" class="sliding-pill-bubble accent-bubble"></div>
                         <button type="button" data-cat="Reading" onclick="loadPractice('Reading', false)" class="practice-btn pill-btn px-3.5 py-1.5 rounded-full font-semibold text-xs transition cursor-pointer relative z-10">Reading</button>
@@ -313,6 +318,7 @@
                         <button type="button" data-cat="Random" onclick="loadPractice('Random', false)" class="practice-btn pill-btn px-3.5 py-1.5 rounded-full font-semibold text-xs transition cursor-pointer relative z-10">Random</button>
                         <button type="button" data-cat="MyPhotos" onclick="loadPractice('MyPhotos', false)" class="practice-btn pill-btn px-3.5 py-1.5 rounded-full font-semibold text-xs transition cursor-pointer relative z-10">My photos</button>
                     </div>
+                    <button type="button" id="practice-strip-fold-btn" onclick="event.stopPropagation(); togglePracticeStripFold();" title="Свернуть/развернуть список разделов" class="practice-strip-fold-btn hide">− Свернуть</button>
                 </div>
             </div>
 
@@ -349,6 +355,7 @@
                     <div id="practice-source-toggle" class="inline-flex items-center gap-1 p-1 rounded-full border border-gray-200 dark:border-zinc-800" role="group" aria-label="Выбор банка заданий">
                         <button type="button" id="practice-source-official" onclick="setPracticeSource('official')" class="custom-styled-select px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition cursor-pointer" aria-pressed="false">Official</button>
                         <button type="button" id="practice-source-practice" onclick="setPracticeSource('practice')" class="profile-accent-btn px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition cursor-pointer" aria-pressed="true">Generated</button>
+                        <button type="button" id="practice-source-textbook" onclick="setPracticeSource('textbook')" class="custom-styled-select px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition cursor-pointer hide" aria-pressed="false">Из учебника</button>
                     </div>
                     <label id="practice-quick-upload-wrap" class="custom-styled-select px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5 hide">
                         <span class="add-file-label">Add file</span>
@@ -595,14 +602,20 @@
     <!-- Data files -->
     <script src="db_reading.js"></script>
     <script src="db_math.js"></script>
+    <script src="db_math_textbook.js"></script>
     <script src="db_logic.js"></script>
+    <script src="db_logic_textbook.js"></script>
     <script src="db_biology.js"></script>
+    <script src="db_biology_textbook.js"></script>
     <script src="db_chemistry.js"></script>
+    <script src="db_chemistry_textbook.js"></script>
     <script src="db_physics.js"></script>
+    <script src="db_physics_textbook.js"></script>
     <script src="db_official_test.js"></script>
     <script src="db_generated_test.js"></script>
     <script src="db_vocabulary.js"></script>
     <script src="db_practice_sets.js"></script>
+    <script src="db_official_current.js"></script>
     <!-- Application logic -->
     <script src="app.js"></script>
 
@@ -633,7 +646,32 @@
                     <span>→</span>
                 </button>
             </div>
+            <button type="button" onclick="openCloudAuthModal()" class="custom-styled-select w-full rounded-2xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer hover:opacity-90 transition">
+                <span>☁️</span><span>Настроить синхронизацию</span>
+            </button>
         </div>
+    </div>
+
+    <div id="cloud-auth-modal" class="hide fixed inset-0 z-[60] flex items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.62); backdrop-filter: blur(10px);">
+        <form class="card-bg border rounded-3xl shadow-2xl w-full max-w-sm p-6 sm:p-7 space-y-4" onsubmit="submitCloudAuth(event)">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full profile-tag mb-1">Firebase</div>
+                    <h3 class="text-xl font-extrabold">Вход для синхронизации</h3>
+                    <p class="sub-text text-sm mt-1">Один аккаунт можно использовать на обоих устройствах.</p>
+                </div>
+                <button type="button" onclick="closeCloudAuthModal()" class="custom-styled-select px-3 py-1.5 rounded-full text-xs font-bold">✕</button>
+            </div>
+            <label class="block text-sm font-semibold">Email
+                <input id="cloud-auth-email" type="email" autocomplete="username" required class="custom-styled-select mt-1 w-full rounded-xl px-3 py-2" />
+            </label>
+            <label class="block text-sm font-semibold">Пароль
+                <input id="cloud-auth-password" type="password" autocomplete="current-password" minlength="6" required class="custom-styled-select mt-1 w-full rounded-xl px-3 py-2" />
+            </label>
+            <p id="cloud-auth-error" class="hide text-sm text-red-600" role="alert"></p>
+            <button id="cloud-auth-submit" type="submit" class="profile-accent-btn w-full rounded-xl px-4 py-2.5 text-sm font-bold">Войти и синхронизировать</button>
+            <button id="cloud-auth-register" type="button" onclick="submitCloudAuth(null, true)" class="custom-styled-select w-full rounded-xl px-4 py-2.5 text-sm font-semibold">Создать аккаунт синхронизации</button>
+        </form>
     </div>
 
     <!-- Accent Color Picker Modal (Shown after registration & adjustable anytime) -->
@@ -723,7 +761,7 @@
 
     <!-- Account Profile & Statistics Modal -->
     <div id="account-profile-modal" class="hide fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(15, 23, 42, 0.58); backdrop-filter: blur(10px);">
-        <div id="account-profile-dialog-card" class="card-bg border-2 rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 relative max-h-[90vh] overflow-y-auto" style="border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color), 0 20px 50px -10px var(--accent-soft);">
+        <div id="account-profile-dialog-card" class="glass-dialog-card site-scrollbar card-bg border-2 rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 relative max-h-[90vh] overflow-y-auto overflow-x-hidden" style="border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color), 0 20px 50px -10px var(--accent-soft);">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-11 h-11 rounded-2xl profile-tag flex items-center justify-center text-xl font-bold flex-shrink-0" id="profile-modal-emoji">👱‍♂️</div>
@@ -799,7 +837,7 @@
 
     <!-- Live Time-Projection Statistics & Per-Subject Charts Modal -->
     <div id="live-charts-modal" class="hide fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" style="background-color: rgba(15, 23, 42, 0.62); backdrop-filter: blur(12px);">
-        <div id="live-charts-dialog-card" class="card-bg border-2 rounded-3xl shadow-2xl w-full max-w-3xl p-5 sm:p-7 space-y-5 relative max-h-[92vh] overflow-y-auto" style="border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color), 0 20px 50px -10px var(--accent-soft);">
+        <div id="live-charts-dialog-card" class="glass-dialog-card site-scrollbar card-bg border-2 rounded-3xl shadow-2xl w-full max-w-3xl p-5 sm:p-7 space-y-5 relative max-h-[92vh] overflow-y-auto overflow-x-hidden" style="border-color: var(--accent-color); box-shadow: 0 0 0 1px var(--accent-color), 0 20px 50px -10px var(--accent-soft);">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <button type="button" onclick="closeLiveChartsModal(); openAccountProfileModal();" class="custom-styled-select px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer flex-shrink-0">← Профиль</button>
